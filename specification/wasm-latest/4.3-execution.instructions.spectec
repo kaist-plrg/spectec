@@ -456,17 +456,17 @@ rule Step_read/load-num-unshared_val:
 rule Step_read/load-num-shared_oob:
   z; (CONST at i) (LOAD nt x ao)  ~>_(action)  TRAP
   ---- ----
-  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
   -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
   -- if $(i + ao.OFFSET + $size(nt)/8 > |$mem(z, x).BYTES|)
 
 rule Step_read/load-num-shared_val:
   z; (CONST at i) (LOAD nt x ao)  ~>_(action*)  (CONST nt c)
   ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
   -- if action* =
       (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
       (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*) notears?)
-  -- if $sharetype($mem(z, x).TYPE) = SHARED
   -- if $(i + ao.OFFSET + $size(nt)/8 <= |$mem(z, x).BYTES|)
   -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : $size(nt)/8]
   -- if notears? = $tearing(nt, $($size(nt)/8), $(i + ao.OFFSET))
@@ -487,17 +487,17 @@ rule Step_read/load-pack-unshared_val:
 rule Step_read/load-pack-shared_oob:
   z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action)  TRAP
   ---- ----
-  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
   -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
   -- if $(i + ao.OFFSET + n/8 > |$mem(z, x).BYTES|)
 
 rule Step_read/load-pack-shared_val:
   z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action*)  (CONST Inn $extend__(n, $size(Inn), sx, c))
   ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
   -- if action* =
       (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
       (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*) notears?)
-  -- if $sharetype($mem(z, x).TYPE) = SHARED
   -- if $(i + ao.OFFSET + n/8 <= |$mem(z, x).BYTES|)
   -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : n/8]
   -- if notears? = $tearing(Inn, $(n/8), $(i + ao.OFFSET))
