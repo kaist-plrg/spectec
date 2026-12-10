@@ -120,11 +120,32 @@ let diff_case cond1 cond2 =
     && not (Atom.eq a1 a2)
   | _ -> false
 
+(* Conditions comparing a value to a nullary case denote the set of cases they accept.
+   ex) with share = SHARED | UNSHARED,
+       `x = UNSHARED` and `x =/= SHARED` both accept {UNSHARED} *)
+let eq_case_cond cond1 cond2 =
+  let accepted cond =
+    match cond.it with
+    | BinE ((`EqOp | `NeOp) as op, e, { it = CaseE (mixop, []); _ }) ->
+      Option.map (fun mixops ->
+        let is_case = Mixop.eq mixop in
+        e, List.filter (fun m -> if op = `EqOp then is_case m else not (is_case m)) mixops
+      ) (cases_of_typ e.note)
+    | _ -> None
+  in
+  match accepted cond1, accepted cond2 with
+  | Some (e1, ms1), Some (e2, ms2) ->
+    Eq.eq_expr e1 e2
+    && List.length ms1 = List.length ms2
+    && List.for_all (fun m -> List.exists (Mixop.eq m) ms2) ms1
+  | _ -> false
+
 let eq_cond cond1 cond2 =
   Eq.eq_expr cond1 cond2
   || both_empty cond1 cond2
   || both_non_empty cond1 cond2
   || eq_nat_cond cond1 cond2
+  || eq_case_cond cond1 cond2
 
 let conflicts cond1 cond2 =
   eq_cond (neg cond1) cond2

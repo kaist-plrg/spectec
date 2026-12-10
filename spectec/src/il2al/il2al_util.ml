@@ -32,17 +32,24 @@ let prems_of_rule rule =
   match rule.it with
   | RuleD (_, _, _, _, prems) -> prems
 
-(* Whether `atom` is the only case of `typ`, so that checking for it is trivially true.
-   ex) memtype = addrtype limits share PAGE  ->  is_single_case memtype PAGE = true *)
-let is_single_case typ atom =
+(* The cases of a variant type.
+   ex) share = SHARED | UNSHARED  ->  Some [SHARED; UNSHARED] *)
+let cases_of_typ typ =
   match typ.it with
   | VarT (id, _) ->
     (* TODO: Find specific inst using args of VarT *)
     (match Il.Env.find_typ !Al.Valid.il_env id with
-    | _, [ { it = InstD (_, _, { it = VariantT [ mixop, _, _ ]; _ }); _ } ] ->
-      List.exists (List.mem atom) (Mixop.flatten mixop)
-    | _ -> false
+    | _, [ { it = InstD (_, _, { it = VariantT tcs; _ }); _ } ] ->
+      Some (List.map (fun (mixop, _, _) -> mixop) tcs)
+    | _ -> None
     )
+  | _ -> None
+
+(* Whether `atom` is the only case of `typ`, so that checking for it is trivially true.
+   ex) memtype = addrtype limits share PAGE  ->  is_single_case memtype PAGE = true *)
+let is_single_case typ atom =
+  match cases_of_typ typ with
+  | Some [ mixop ] -> List.exists (List.mem atom) (Mixop.flatten mixop)
   | _ -> false
 
 (* Splits the conclusion of a reduction rule into (lhs, label, rhs).

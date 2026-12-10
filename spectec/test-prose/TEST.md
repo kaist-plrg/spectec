@@ -1891,19 +1891,13 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 .............................................................
 
 
-1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
-
-   a. If :math:`i_2 = 0`, then:
-
-      1) Return :math:`\epsilon`.
-
-   #. Return :math:`{\mathrm{truncz}}(i_1 / i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
-#. If :math:`i_2 = 0`, then:
+1. If :math:`i_2 = 0`, then:
 
    a. Return :math:`\epsilon`.
+
+#. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
+
+   a. Return :math:`{\mathrm{truncz}}(i_1 / i_2)`.
 
 #. If :math:`{{\mathrm{signed}}}_{N}(i_1) / {{\mathrm{signed}}}_{N}(i_2) = {2^{N - 1}}`, then:
 
@@ -1923,19 +1917,13 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 .............................................................
 
 
-1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
-
-   a. If :math:`i_2 = 0`, then:
-
-      1) Return :math:`\epsilon`.
-
-   #. Return :math:`i_1 - i_2 \cdot {\mathrm{truncz}}(i_1 / i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
-#. If :math:`i_2 = 0`, then:
+1. If :math:`i_2 = 0`, then:
 
    a. Return :math:`\epsilon`.
+
+#. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
+
+   a. Return :math:`i_1 - i_2 \cdot {\mathrm{truncz}}(i_1 / i_2)`.
 
 #. Let :math:`j_1` be :math:`{{\mathrm{signed}}}_{N}(i_1)`.
 
@@ -2071,8 +2059,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`\mathbb{B}(i_1 \geq i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) \geq {{\mathrm{signed}}}_{N}(i_2))`.
 
 
@@ -2083,8 +2069,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`\mathbb{B}(i_1 > i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) > {{\mathrm{signed}}}_{N}(i_2))`.
 
@@ -2097,8 +2081,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`\mathbb{B}(i_1 \leq i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) \leq {{\mathrm{signed}}}_{N}(i_2))`.
 
 
@@ -2109,8 +2091,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`\mathbb{B}(i_1 < i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) < {{\mathrm{signed}}}_{N}(i_2))`.
 
@@ -3957,31 +3937,25 @@ iadd_ N i_1 i_2
 1. Return ((i_1 + i_2) \ (2 ^ N)).
 
 idiv_ N sx i_1 i_2
-1. If (sx = U), then:
-  a. If (i_2 = 0), then:
-    1) Return ?().
-  b. Return ?($truncz((i_1 / i_2))).
-2. Assert: Due to validation, (sx = S).
-3. If (i_2 = 0), then:
+1. If (i_2 = 0), then:
   a. Return ?().
-4. If (($signed_(N, i_1) / $signed_(N, i_2)) = (2 ^ (N - 1))), then:
+2. If (sx = U), then:
+  a. Return ?($truncz((i_1 / i_2))).
+3. If (($signed_(N, i_1) / $signed_(N, i_2)) = (2 ^ (N - 1))), then:
   a. Return ?().
-5. Return ?($inv_signed_(N, $truncz(($signed_(N, i_1) / $signed_(N, i_2))))).
+4. Return ?($inv_signed_(N, $truncz(($signed_(N, i_1) / $signed_(N, i_2))))).
 
 imul_ N i_1 i_2
 1. Return ((i_1 * i_2) \ (2 ^ N)).
 
 irem_ N sx i_1 i_2
-1. If (sx = U), then:
-  a. If (i_2 = 0), then:
-    1) Return ?().
-  b. Return ?((i_1 - (i_2 * $truncz((i_1 / i_2))))).
-2. Assert: Due to validation, (sx = S).
-3. If (i_2 = 0), then:
+1. If (i_2 = 0), then:
   a. Return ?().
-4. Let j_1 be $signed_(N, i_1).
-5. Let j_2 be $signed_(N, i_2).
-6. Return ?($inv_signed_(N, (j_1 - (j_2 * $truncz((j_1 / j_2)))))).
+2. If (sx = U), then:
+  a. Return ?((i_1 - (i_2 * $truncz((i_1 / i_2))))).
+3. Let j_1 be $signed_(N, i_1).
+4. Let j_2 be $signed_(N, i_2).
+5. Return ?($inv_signed_(N, (j_1 - (j_2 * $truncz((j_1 / j_2)))))).
 
 isub_ N i_1 i_2
 1. Return ((((2 ^ N) + i_1) - i_2) \ (2 ^ N)).
@@ -4043,26 +4017,22 @@ ieq_ N i_1 i_2
 ige_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 >= i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) >= $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) >= $signed_(N, i_2))).
 
 igt_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 > i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) > $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) > $signed_(N, i_2))).
 
 ile_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 <= i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) <= $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) <= $signed_(N, i_2))).
 
 ilt_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 < i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) < $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) < $signed_(N, i_2))).
 
 ine_ N i_1 i_2
 1. Return $bool((i_1 =/= i_2)).
@@ -7980,8 +7950,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`8`.
 
-#. Assert: Due to validation, :math:`{\mathit{packtype}} = \mathsf{i{\scriptstyle 16}}`.
-
 #. Return :math:`16`.
 
 
@@ -8463,19 +8431,13 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 .............................................................
 
 
-1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
-
-   a. If :math:`i_2 = 0`, then:
-
-      1) Return :math:`\epsilon`.
-
-   #. Return :math:`{\mathrm{truncz}}(i_1 / i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
-#. If :math:`i_2 = 0`, then:
+1. If :math:`i_2 = 0`, then:
 
    a. Return :math:`\epsilon`.
+
+#. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
+
+   a. Return :math:`{\mathrm{truncz}}(i_1 / i_2)`.
 
 #. If :math:`{{\mathrm{signed}}}_{N}(i_1) / {{\mathrm{signed}}}_{N}(i_2) = {2^{N - 1}}`, then:
 
@@ -8495,19 +8457,13 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 .............................................................
 
 
-1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
-
-   a. If :math:`i_2 = 0`, then:
-
-      1) Return :math:`\epsilon`.
-
-   #. Return :math:`i_1 - i_2 \cdot {\mathrm{truncz}}(i_1 / i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
-#. If :math:`i_2 = 0`, then:
+1. If :math:`i_2 = 0`, then:
 
    a. Return :math:`\epsilon`.
+
+#. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
+
+   a. Return :math:`i_1 - i_2 \cdot {\mathrm{truncz}}(i_1 / i_2)`.
 
 #. Let :math:`j_1` be :math:`{{\mathrm{signed}}}_{N}(i_1)`.
 
@@ -8643,8 +8599,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`\mathbb{B}(i_1 \geq i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) \geq {{\mathrm{signed}}}_{N}(i_2))`.
 
 
@@ -8655,8 +8609,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`\mathbb{B}(i_1 > i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) > {{\mathrm{signed}}}_{N}(i_2))`.
 
@@ -8669,8 +8621,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`\mathbb{B}(i_1 \leq i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) \leq {{\mathrm{signed}}}_{N}(i_2))`.
 
 
@@ -8681,8 +8631,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`\mathbb{B}(i_1 < i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) < {{\mathrm{signed}}}_{N}(i_2))`.
 
@@ -8857,8 +8805,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    #. Return :math:`i_2`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. If :math:`{{\mathrm{signed}}}_{N}(i_1) \leq {{\mathrm{signed}}}_{N}(i_2)`, then:
 
    a. Return :math:`i_1`.
@@ -8878,8 +8824,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    #. Return :math:`i_2`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. If :math:`{{\mathrm{signed}}}_{N}(i_1) \geq {{\mathrm{signed}}}_{N}(i_2)`, then:
 
    a. Return :math:`i_1`.
@@ -8895,8 +8839,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`{{\mathrm{sat\_u}}}_{N}(i_1 + i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`{{{{\mathrm{signed}}}_{N}^{{-1}}}}{({{\mathrm{sat\_s}}}_{N}({{\mathrm{signed}}}_{N}(i_1) + {{\mathrm{signed}}}_{N}(i_2)))}`.
 
 
@@ -8907,8 +8849,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`{{\mathrm{sat\_u}}}_{N}(i_1 - i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`{{{{\mathrm{signed}}}_{N}^{{-1}}}}{({{\mathrm{sat\_s}}}_{N}({{\mathrm{signed}}}_{N}(i_1) - {{\mathrm{signed}}}_{N}(i_2)))}`.
 
@@ -9004,8 +8944,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 1. If :math:`{\mathit{half}} = \mathsf{low}`, then:
 
    a. Return :math:`i`.
-
-#. Assert: Due to validation, :math:`{\mathit{half}} = \mathsf{high}`.
 
 #. Return :math:`j`.
 
@@ -12444,8 +12382,7 @@ size valtype
 psize packtype
 1. If (packtype = I8), then:
   a. Return 8.
-2. Assert: Due to validation, (packtype = I16).
-3. Return 16.
+2. Return 16.
 
 lsize lanetype
 1. If lanetype is numtype, then:
@@ -12667,31 +12604,25 @@ iadd_ N i_1 i_2
 1. Return ((i_1 + i_2) \ (2 ^ N)).
 
 idiv_ N sx i_1 i_2
-1. If (sx = U), then:
-  a. If (i_2 = 0), then:
-    1) Return ?().
-  b. Return ?($truncz((i_1 / i_2))).
-2. Assert: Due to validation, (sx = S).
-3. If (i_2 = 0), then:
+1. If (i_2 = 0), then:
   a. Return ?().
-4. If (($signed_(N, i_1) / $signed_(N, i_2)) = (2 ^ (N - 1))), then:
+2. If (sx = U), then:
+  a. Return ?($truncz((i_1 / i_2))).
+3. If (($signed_(N, i_1) / $signed_(N, i_2)) = (2 ^ (N - 1))), then:
   a. Return ?().
-5. Return ?($inv_signed_(N, $truncz(($signed_(N, i_1) / $signed_(N, i_2))))).
+4. Return ?($inv_signed_(N, $truncz(($signed_(N, i_1) / $signed_(N, i_2))))).
 
 imul_ N i_1 i_2
 1. Return ((i_1 * i_2) \ (2 ^ N)).
 
 irem_ N sx i_1 i_2
-1. If (sx = U), then:
-  a. If (i_2 = 0), then:
-    1) Return ?().
-  b. Return ?((i_1 - (i_2 * $truncz((i_1 / i_2))))).
-2. Assert: Due to validation, (sx = S).
-3. If (i_2 = 0), then:
+1. If (i_2 = 0), then:
   a. Return ?().
-4. Let j_1 be $signed_(N, i_1).
-5. Let j_2 be $signed_(N, i_2).
-6. Return ?($inv_signed_(N, (j_1 - (j_2 * $truncz((j_1 / j_2)))))).
+2. If (sx = U), then:
+  a. Return ?((i_1 - (i_2 * $truncz((i_1 / i_2))))).
+3. Let j_1 be $signed_(N, i_1).
+4. Let j_2 be $signed_(N, i_2).
+5. Return ?($inv_signed_(N, (j_1 - (j_2 * $truncz((j_1 / j_2)))))).
 
 isub_ N i_1 i_2
 1. Return ((((2 ^ N) + i_1) - i_2) \ (2 ^ N)).
@@ -12753,26 +12684,22 @@ ieq_ N i_1 i_2
 ige_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 >= i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) >= $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) >= $signed_(N, i_2))).
 
 igt_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 > i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) > $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) > $signed_(N, i_2))).
 
 ile_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 <= i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) <= $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) <= $signed_(N, i_2))).
 
 ilt_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 < i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) < $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) < $signed_(N, i_2))).
 
 ine_ N i_1 i_2
 1. Return $bool((i_1 =/= i_2)).
@@ -12855,32 +12782,28 @@ imin_ N sx i_1 i_2
   a. If (i_1 <= i_2), then:
     1) Return i_1.
   b. Return i_2.
-2. Assert: Due to validation, (sx = S).
-3. If ($signed_(N, i_1) <= $signed_(N, i_2)), then:
+2. If ($signed_(N, i_1) <= $signed_(N, i_2)), then:
   a. Return i_1.
-4. Return i_2.
+3. Return i_2.
 
 imax_ N sx i_1 i_2
 1. If (sx = U), then:
   a. If (i_1 >= i_2), then:
     1) Return i_1.
   b. Return i_2.
-2. Assert: Due to validation, (sx = S).
-3. If ($signed_(N, i_1) >= $signed_(N, i_2)), then:
+2. If ($signed_(N, i_1) >= $signed_(N, i_2)), then:
   a. Return i_1.
-4. Return i_2.
+3. Return i_2.
 
 iadd_sat_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $sat_u_(N, (i_1 + i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) + $signed_(N, i_2)))).
+2. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) + $signed_(N, i_2)))).
 
 isub_sat_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $sat_u_(N, (i_1 - i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) - $signed_(N, i_2)))).
+2. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) - $signed_(N, i_2)))).
 
 packnum_ lanetype c
 1. If lanetype is numtype, then:
@@ -12925,8 +12848,7 @@ halfop vcvtop
 half half i j
 1. If (half = LOW), then:
   a. Return i.
-2. Assert: Due to validation, (half = HIGH).
-3. Return j.
+2. Return j.
 
 vvunop_ V128 NOT v128
 1. Return $inot_($size(V128), v128).
@@ -21701,8 +21623,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`8`.
 
-#. Assert: Due to validation, :math:`{\mathit{packtype}} = \mathsf{i{\scriptstyle 16}}`.
-
 #. Return :math:`16`.
 
 
@@ -23969,8 +23889,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`i \mathbin{\mathrm{mod}} ({2^{M}})`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`{{{{\mathrm{signed}}}_{N}^{{-1}}}}{({{\mathrm{signed}}}_{M}(i \mathbin{\mathrm{mod}} ({2^{M}})))}`.
 
 
@@ -23999,19 +23917,13 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 ..........................................................
 
 
-1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
-
-   a. If :math:`i_2 = 0`, then:
-
-      1) Return :math:`\epsilon`.
-
-   #. Return :math:`{\mathrm{truncz}}(i_1 / i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
-#. If :math:`i_2 = 0`, then:
+1. If :math:`i_2 = 0`, then:
 
    a. Return :math:`\epsilon`.
+
+#. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
+
+   a. Return :math:`{\mathrm{truncz}}(i_1 / i_2)`.
 
 #. If :math:`{{\mathrm{signed}}}_{N}(i_1) / {{\mathrm{signed}}}_{N}(i_2) = {2^{N - 1}}`, then:
 
@@ -24024,19 +23936,13 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 ..........................................................
 
 
-1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
-
-   a. If :math:`i_2 = 0`, then:
-
-      1) Return :math:`\epsilon`.
-
-   #. Return :math:`i_1 - i_2 \cdot {\mathrm{truncz}}(i_1 / i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
-#. If :math:`i_2 = 0`, then:
+1. If :math:`i_2 = 0`, then:
 
    a. Return :math:`\epsilon`.
+
+#. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
+
+   a. Return :math:`i_1 - i_2 \cdot {\mathrm{truncz}}(i_1 / i_2)`.
 
 #. Let :math:`j_1` be :math:`{{\mathrm{signed}}}_{N}(i_1)`.
 
@@ -24057,8 +23963,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    #. Return :math:`i_2`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. If :math:`{{\mathrm{signed}}}_{N}(i_1) \leq {{\mathrm{signed}}}_{N}(i_2)`, then:
 
    a. Return :math:`i_1`.
@@ -24078,8 +23982,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    #. Return :math:`i_2`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. If :math:`{{\mathrm{signed}}}_{N}(i_1) \geq {{\mathrm{signed}}}_{N}(i_2)`, then:
 
    a. Return :math:`i_1`.
@@ -24095,8 +23997,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`{{\mathrm{sat\_u}}}_{N}(i_1 + i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`{{{{\mathrm{signed}}}_{N}^{{-1}}}}{({{\mathrm{sat\_s}}}_{N}({{\mathrm{signed}}}_{N}(i_1) + {{\mathrm{signed}}}_{N}(i_2)))}`.
 
 
@@ -24107,8 +24007,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`{{\mathrm{sat\_u}}}_{N}(i_1 - i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`{{{{\mathrm{signed}}}_{N}^{{-1}}}}{({{\mathrm{sat\_s}}}_{N}({{\mathrm{signed}}}_{N}(i_1) - {{\mathrm{signed}}}_{N}(i_2)))}`.
 
@@ -24149,8 +24047,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`\mathbb{B}(i_1 < i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) < {{\mathrm{signed}}}_{N}(i_2))`.
 
 
@@ -24161,8 +24057,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`\mathbb{B}(i_1 > i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) > {{\mathrm{signed}}}_{N}(i_2))`.
 
@@ -24175,8 +24069,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`\mathbb{B}(i_1 \leq i_2)`.
 
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
-
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) \leq {{\mathrm{signed}}}_{N}(i_2))`.
 
 
@@ -24187,8 +24079,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 1. If :math:`{\mathit{sx}} = \mathsf{u}`, then:
 
    a. Return :math:`\mathbb{B}(i_1 \geq i_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{sx}} = \mathsf{s}`.
 
 #. Return :math:`\mathbb{B}({{\mathrm{signed}}}_{N}(i_1) \geq {{\mathrm{signed}}}_{N}(i_2))`.
 
@@ -24615,8 +24505,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 1. If :math:`{\mathit{half}} = \mathsf{low}`, then:
 
    a. Return :math:`i`.
-
-#. Assert: Due to validation, :math:`{\mathit{half}} = \mathsf{high}`.
 
 #. Return :math:`j`.
 
@@ -25299,8 +25187,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 1. If :math:`{\mathit{vswizzlop}} = \mathsf{swizzle}`, then:
 
    a. Return :math:`{{\mathrm{ivswizzlop}}}_{{\mathsf{i{\scriptstyle 8}}}{\mathsf{x}}{M}}({\mathrm{iswizzle}}_{{\mathit{lane}}}, v_1, v_2)`.
-
-#. Assert: Due to validation, :math:`{\mathit{vswizzlop}} = \mathsf{relaxed\_swizzle}`.
 
 #. Return :math:`{{\mathrm{ivswizzlop}}}_{{\mathsf{i{\scriptstyle 8}}}{\mathsf{x}}{M}}({\mathrm{irelaxed}}_{{\mathit{swizzle}}_{{\mathit{lane}}}}, v_1, v_2)`.
 
@@ -30834,8 +30720,7 @@ vsize V128
 psize packtype
 1. If (packtype = I8), then:
   a. Return 8.
-2. Assert: Due to validation, (packtype = I16).
-3. Return 16.
+2. Return 16.
 
 lsize lanetype
 1. If lanetype is numtype, then:
@@ -31894,8 +31779,7 @@ iabs_ N i_1
 iextend_ N M sx i
 1. If (sx = U), then:
   a. Return (i \ (2 ^ M)).
-2. Assert: Due to validation, (sx = S).
-3. Return $inv_signed_(N, $signed_(M, (i \ (2 ^ M)))).
+2. Return $inv_signed_(N, $signed_(M, (i \ (2 ^ M)))).
 
 iadd_ N i_1 i_2
 1. Return ((i_1 + i_2) \ (2 ^ N)).
@@ -31907,60 +31791,50 @@ imul_ N i_1 i_2
 1. Return ((i_1 * i_2) \ (2 ^ N)).
 
 idiv_ N sx i_1 i_2
-1. If (sx = U), then:
-  a. If (i_2 = 0), then:
-    1) Return ?().
-  b. Return ?($truncz((i_1 / i_2))).
-2. Assert: Due to validation, (sx = S).
-3. If (i_2 = 0), then:
+1. If (i_2 = 0), then:
   a. Return ?().
-4. If (($signed_(N, i_1) / $signed_(N, i_2)) = (2 ^ (N - 1))), then:
+2. If (sx = U), then:
+  a. Return ?($truncz((i_1 / i_2))).
+3. If (($signed_(N, i_1) / $signed_(N, i_2)) = (2 ^ (N - 1))), then:
   a. Return ?().
-5. Return ?($inv_signed_(N, $truncz(($signed_(N, i_1) / $signed_(N, i_2))))).
+4. Return ?($inv_signed_(N, $truncz(($signed_(N, i_1) / $signed_(N, i_2))))).
 
 irem_ N sx i_1 i_2
-1. If (sx = U), then:
-  a. If (i_2 = 0), then:
-    1) Return ?().
-  b. Return ?((i_1 - (i_2 * $truncz((i_1 / i_2))))).
-2. Assert: Due to validation, (sx = S).
-3. If (i_2 = 0), then:
+1. If (i_2 = 0), then:
   a. Return ?().
-4. Let j_1 be $signed_(N, i_1).
-5. Let j_2 be $signed_(N, i_2).
-6. Return ?($inv_signed_(N, (j_1 - (j_2 * $truncz((j_1 / j_2)))))).
+2. If (sx = U), then:
+  a. Return ?((i_1 - (i_2 * $truncz((i_1 / i_2))))).
+3. Let j_1 be $signed_(N, i_1).
+4. Let j_2 be $signed_(N, i_2).
+5. Return ?($inv_signed_(N, (j_1 - (j_2 * $truncz((j_1 / j_2)))))).
 
 imin_ N sx i_1 i_2
 1. If (sx = U), then:
   a. If (i_1 <= i_2), then:
     1) Return i_1.
   b. Return i_2.
-2. Assert: Due to validation, (sx = S).
-3. If ($signed_(N, i_1) <= $signed_(N, i_2)), then:
+2. If ($signed_(N, i_1) <= $signed_(N, i_2)), then:
   a. Return i_1.
-4. Return i_2.
+3. Return i_2.
 
 imax_ N sx i_1 i_2
 1. If (sx = U), then:
   a. If (i_1 >= i_2), then:
     1) Return i_1.
   b. Return i_2.
-2. Assert: Due to validation, (sx = S).
-3. If ($signed_(N, i_1) >= $signed_(N, i_2)), then:
+2. If ($signed_(N, i_1) >= $signed_(N, i_2)), then:
   a. Return i_1.
-4. Return i_2.
+3. Return i_2.
 
 iadd_sat_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $sat_u_(N, (i_1 + i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) + $signed_(N, i_2)))).
+2. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) + $signed_(N, i_2)))).
 
 isub_sat_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $sat_u_(N, (i_1 - i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) - $signed_(N, i_2)))).
+2. Return $inv_signed_(N, $sat_s_(N, ($signed_(N, i_1) - $signed_(N, i_2)))).
 
 ieqz_ N i_1
 1. Return $bool((i_1 = 0)).
@@ -31977,26 +31851,22 @@ ine_ N i_1 i_2
 ilt_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 < i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) < $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) < $signed_(N, i_2))).
 
 igt_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 > i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) > $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) > $signed_(N, i_2))).
 
 ile_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 <= i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) <= $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) <= $signed_(N, i_2))).
 
 ige_ N sx i_1 i_2
 1. If (sx = U), then:
   a. Return $bool((i_1 >= i_2)).
-2. Assert: Due to validation, (sx = S).
-3. Return $bool(($signed_(N, i_1) >= $signed_(N, i_2))).
+2. Return $bool(($signed_(N, i_1) >= $signed_(N, i_2))).
 
 lpacknum_ lanetype c
 1. If lanetype is numtype, then:
@@ -32203,8 +32073,7 @@ halfop lanetype' X M_1 lanetype X M_2 vcvtop__
 half half i j
 1. If (half = LOW), then:
   a. Return i.
-2. Assert: Due to validation, (half = HIGH).
-3. Return j.
+2. Return j.
 
 iswizzle_lane_ N c* i
 1. If (i < |c*|), then:
@@ -32530,8 +32399,7 @@ vbitmaskop_ Jnn X M v
 vswizzlop_ I8 X M vswizzlop_ v_1 v_2
 1. If (vswizzlop_ = SWIZZLE), then:
   a. Return $ivswizzlop_(I8 X M, $iswizzle_lane_, v_1, v_2).
-2. Assert: Due to validation, (vswizzlop_ = RELAXED_SWIZZLE).
-3. Return $ivswizzlop_(I8 X M, $irelaxed_swizzle_lane_, v_1, v_2).
+2. Return $ivswizzlop_(I8 X M, $irelaxed_swizzle_lane_, v_1, v_2).
 
 vshufflop_ I8 X M i* v_1 v_2
 1. Return $ivshufflop_(I8 X M, i*, v_1, v_2).
