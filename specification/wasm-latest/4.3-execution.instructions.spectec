@@ -472,43 +472,36 @@ rule Step_read/load-num-val-shared:
   -- if notears? = $tearing(nt, $($size(nt)/8), $(i + ao.OFFSET))
   -- if $nbytes_(nt, c) = b*
 
-rule Step_read/load-pack-val-unshared:
-  z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>  (CONST Inn $extend__(n, $size(Inn), sx, c))
-  ---- ----
-  -- if ea = $(i + ao.OFFSET)
-  -- if ord = UNORD \/ $(ea \ $size(nt)/8) = 0
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if $ibytes_(n, c) = $mem(z, x).BYTES[ea : n/8]
-
 rule Step_read/load-pack-oob-unshared:
   z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>  TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + n/8 > |$mem(z, x).BYTES|)
+
+rule Step_read/load-pack-val-unshared:
+  z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>  (CONST Inn $extend__(n, $size(Inn), sx, c))
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $ibytes_(n, c) = $mem(z, x).BYTES[i + ao.OFFSET : n/8]
 
 rule Step_read/load-pack-oob-shared:
-  z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action)
-  TRAP
+  z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action)  TRAP
   ---- ----
-  -- if action = RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if $(i + ao.OFFSET + n/8 > |$mem(z, x).BYTES|)
 
 rule Step_read/load-pack-val-shared:
-  z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action*) 
-  (CONST Inn $extend__(n, $size(Inn), sx, c))
+  z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action*)  (CONST Inn $extend__(n, $size(Inn), sx, c))
   ---- ----
-  -- if action* = (
-      (RD SEQCST ((REGLEN a) 0) (CONST I32 nlen)) 
-      (RD SEQCST ((REGDATA a) ea) (BYTES bytes) notears?)) 
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if notears? = $tearing(nt, $($size(nt)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET)
-  -- if nlen = |storemem.BYTES|
-  -- if storemem.TYPE = addrtype limits SHARED PAGE
-  -- if bytes = storemem.BYTES[ea : n/8]
-  -- if $ibytes_(n, c) = bytes
-
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*) notears?)
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if $(i + ao.OFFSET + n/8 <= |$mem(z, x).BYTES|)
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : n/8]
+  -- if notears? = $tearing(Inn, $(n/8), $(i + ao.OFFSET))
+  -- if $ibytes_(n, c) = b*
 
 rule Step_read/vload-val-unshared:
   z; (CONST at i) (VLOAD V128 x ao)  ~>  (VCONST V128 c)
