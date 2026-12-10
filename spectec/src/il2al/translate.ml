@@ -36,7 +36,14 @@ let check_typ_of_exp (ty: string) (exp: Il.exp) =
 let is_state: Il.exp -> bool = check_typ_of_exp "state"
 let is_store: Il.exp -> bool = check_typ_of_exp "store"
 let is_frame: Il.exp -> bool = check_typ_of_exp "frame"
-let is_config: Il.exp -> bool = check_typ_of_exp "config"
+(* A configuration is typed `config`, or has the shape `state; instr*` (or `frame; instr*`)
+   whatever its type is called, e.g. `lconfig` when `config` denotes a global configuration *)
+let is_config (exp: Il.exp) =
+  check_typ_of_exp "config" exp ||
+  match exp.it with
+  | Il.CaseE (Mixop.(Infix (Arg (), {it = Atom.Semicolon; _}, Arg ())), {it = TupE [ e1; _ ]; _}) ->
+    is_state e1 || is_frame e1
+  | _ -> false
 
 let field t = "_" $ Source.no_region, t
 let typ_store = Il.VarT ("store" $ Source.no_region, []) $ Source.no_region
@@ -67,6 +74,12 @@ let split_state (exp: Il.exp): Il.exp * Il.exp =
   match exp.it with
   | Il.CaseE (Mixop.(Infix (Arg (), {it = Atom.Semicolon; _}, Arg ())), {it = TupE [ e1; e2 ]; _})
   when is_store e1 && is_frame e2 -> e1, e2
+  (* A state whose frame is optional, `store; frame?`.
+     An absent frame becomes an empty one, as in `split_config` for `store; instr*` *)
+  | Il.CaseE (Mixop.(Infix (Arg (), {it = Atom.Semicolon; _}, Arg ())), {it = TupE [ e1; { it = OptE (Some e2); _ } ]; _})
+  when is_store e1 && is_frame e2 -> e1, e2
+  | Il.CaseE (Mixop.(Infix (Arg (), {it = Atom.Semicolon; _}, Arg ())), {it = TupE [ e1; { it = OptE None; at; _ } ]; _})
+  when is_store e1 -> e1, Il.StrE [] $$ at % typ_frame
   | _ -> error exp.at
     (sprintf "can not recognize `%s` as a `state` expression" (Il.Print.string_of_exp exp))
 
