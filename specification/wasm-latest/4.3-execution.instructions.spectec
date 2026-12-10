@@ -1018,15 +1018,15 @@ rule Step_read/memory.copy-oob:
   TRAP
   ---- ----
   -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
+    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x_1).BYTES|))
     )  
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE 
+  -- if $mem(z, x_1).TYPE = addrtype limits SHARED PAGE 
   -- if $(i_1 + n) > |$mem(z, x_1).BYTES| \/ $(i_2 + n) > |$mem(z, x_2).BYTES|
 
 rule Step_read/memory.copy-zero:
   z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>  eps
   -- otherwise
-  -- if ($mem(z, x).TYPE = addrtype limits UNSHARED PAGE /\ |$mem(z, 0).BYTES| = |$mem(z, x).BYTES|)
+  -- if ($mem(z, x_1).TYPE = addrtype limits UNSHARED PAGE /\ |$mem(z, 0).BYTES| = |$mem(z, x_1).BYTES|)
   -- if n = 0
 
 rule Step_read/memory.copy-le:
@@ -1036,9 +1036,9 @@ rule Step_read/memory.copy-le:
   ---- ----
   -- otherwise
   -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
+    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x_1).BYTES|))
     )  
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE 
+  -- if $mem(z, x_1).TYPE = addrtype limits SHARED PAGE 
   -- if i_1 <= i_2
 
 rule Step_read/memory.copy-gt:
@@ -1048,9 +1048,9 @@ rule Step_read/memory.copy-gt:
   ---- ----
   -- otherwise
   -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
+    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x_1).BYTES|))
     )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE 
+  -- if $mem(z, x_1).TYPE = addrtype limits SHARED PAGE 
 
 
 rule Step_read/memory.init-oob:
