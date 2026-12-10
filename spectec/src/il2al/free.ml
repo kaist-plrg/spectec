@@ -122,9 +122,10 @@ let free_rules rules =
 let free_rule_def rd =
   let (_, _, clauses) = rd.it in
   List.fold_left (fun s c ->
-    let _, lhs, rhs, prems = c in
+    let _, lhs, label, rhs, prems = c in
     List.fold_left (fun s p -> s ++ Il.Free.free_prem p) s prems
     |> (++) (Il.Free.free_exp lhs)
+    |> (++) (Il.Free.free_opt Il.Free.free_exp label)
     |> (++) (Il.Free.free_exp rhs)
   ) empty clauses
 

@@ -652,6 +652,8 @@ and step_instr (fname: string) (ctx: AlContext.t) (env: value Env.t) (instr: ins
     let args = List.map (eval_arg env) el in
     call_func f args |> ignore;
     ctx
+  (* The interpreter is sequential: actions only matter to the relaxed memory model *)
+  | PerformActionI _ -> ctx
   | TrapI -> raise Exception.Trap
   | ThrowI _ -> raise Exception.Throw
   | FailI -> raise Exception.Fail

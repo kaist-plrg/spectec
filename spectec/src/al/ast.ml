@@ -134,6 +134,7 @@ and instr' =
   | ExecuteI of expr                      (* `execute` expr *)
   | ExecuteSeqI of expr                   (* `executeseq` expr *)
   | PerformI of id * arg list             (* `perform` id expr* *)
+  | PerformActionI of expr                (* `performaction` expr, an action labelling the step *)
   | ExitI of atom                         (* `exit` *)
   | ReplaceI of expr * path * expr        (* `replace` expr `->` path `with` expr *)
   | AppendI of expr * expr                (* `append` expr `to the` expr *)

@@ -1054,7 +1054,7 @@ let translate_helper helper =
 
 
 let to_frame_instr r =
-  let _id, l, _r, _prems = r in
+  let _id, l, _label, _r, _prems = r in
 
   let rec e_to_frame_instr e =
     match e with
@@ -1071,7 +1071,7 @@ let to_frame_instr r =
 
 
 let extract_winstr r at =
-  let _id, _l, _r, prems = r in
+  let _id, _l, _label, _r, prems = r in
   match List.find_opt is_winstr_prem prems with
   | Some p -> lhs_of_prem p (* TODO: Collect helper functions into one place *)
   | None -> error at "Failed to extract the target wasm instruction"
@@ -1081,12 +1081,20 @@ let exit_context context_opt instrs =
   | None -> instrs
   | Some instr -> instr :: instrs
 
+(* Each action in the label of a step becomes a PerformActionI.
+   ex) label `[a1, a2] ++ acts`  ->  [performaction a1; performaction a2; performaction acts] *)
+let rec translate_label label =
+  match label.it with
+  | Il.ListE es -> List.map (fun e -> performActionI (translate_exp e) ~at:e.at) es
+  | Il.CatE (e1, e2) -> translate_label e1 @ translate_label e2
+  | _ -> [ performActionI (translate_exp label) ~at:label.at ]
+
 (* `reduction` -> `instr list` *)
 let translate_reduction ?(context_opt=None) reduction =
-  let _, _, rhs, prems = reduction in
+  let _, _, label, rhs, prems = reduction in
 
-  (* Translate rhs *)
-  translate_rhs rhs
+  (* Translate label and rhs *)
+  Option.fold ~none:[] ~some:translate_label label @ translate_rhs rhs
   (* Exit context *)
   |> exit_context context_opt
   |> Transpile.insert_nop

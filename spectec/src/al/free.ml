@@ -107,7 +107,7 @@ let rec free_instr instr =
   | EitherI (il1, il2) -> free_list free_instr il1 @ free_list free_instr il2
   | TrapI | FailI | NopI | ReturnI None | ExitI _ | YetI _ -> IdSet.empty
   | ThrowI e | PushI e | PopI e | PopAllI e | ReturnI (Some e)
-  | ExecuteI e | ExecuteSeqI e ->
+  | ExecuteI e | ExecuteSeqI e | PerformActionI e ->
     free_expr e
   | LetI (e1, e2) | AppendI (e1, e2) -> free_expr e1 @ free_expr e2
   | EnterI (e1, e2, il) -> free_expr e1 @ free_expr e2 @ free_list free_instr il

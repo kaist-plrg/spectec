@@ -125,6 +125,7 @@ let rec eq_instr i1 i2 =
   | ReturnI e_opt1, ReturnI e_opt2 -> eq_expr_opt e_opt1 e_opt2
   | ExecuteI e1, ExecuteI e2
   | ExecuteSeqI e1, ExecuteSeqI e2 -> eq_expr e1 e2
+  | PerformActionI e1, PerformActionI e2 -> eq_expr e1 e2
   | PerformI (id1, al1), PerformI (id2, al2) -> eq_id id1 id2 && eq_args al1 al2
   | ExitI a1, ExitI a2 -> Atom.eq a1 a2
   | ReplaceI (e11, p1, e12), ReplaceI (e21, p2, e22) ->

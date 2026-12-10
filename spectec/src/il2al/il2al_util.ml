@@ -32,6 +32,17 @@ let prems_of_rule rule =
   match rule.it with
   | RuleD (_, _, _, _, prems) -> prems
 
+(* Splits the conclusion of a reduction rule into (lhs, label, rhs).
+   ex) `lhs ~> rhs`         ->  Some (lhs, None, rhs)
+       `lhs ~>_label rhs`   ->  Some (lhs, Some label, rhs) *)
+let split_reduction mixop exp =
+  match Mixop.flatten mixop, exp.it with
+  | [[]; [arrow]; []], TupE [lhs; rhs] when arrow.it = Atom.SqArrow ->
+    Some (lhs, None, rhs)
+  | [[]; [arrow]; []; []], TupE [lhs; label; rhs] when arrow.it = Atom.SqArrowSub ->
+    Some (lhs, Some label, rhs)
+  | _ -> None
+
 let lhs_of_prem pr =
   match pr.it with
   | LetPr (lhs, _, _) -> lhs
@@ -97,7 +108,7 @@ let is_pop : prem -> bool = is_let_prem_with_rhs_type "stackT"
 let is_ctxt_prem : prem -> bool = is_let_prem_with_rhs_type "contextT"
 
 let extract_context r =
-  let _, _, _, prems = r in
+  let _, _, _, _, prems = r in
   prems
   |> List.find_opt is_ctxt_prem
   |> Option.map lhs_of_prem (* TODO: Collect helper functions into one place *)
@@ -118,10 +129,10 @@ let extract_pops rgroup =
     | _ -> List.rev acc, prems :: premss
   in
 
-  let get_prems r = let _, _, _, prems = r in prems in
+  let get_prems r = let _, _, _, _, prems = r in prems in
   let set_prems r prems =
-    let id, lhs, rhs, _ = r in
-    id, lhs, rhs, prems
+    let id, lhs, label, rhs, _ = r in
+    id, lhs, label, rhs, prems
   in
   (* End of helpers *)
 

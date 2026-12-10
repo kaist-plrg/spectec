@@ -312,6 +312,8 @@ let rec string_of_instr' depth instr =
     sprintf " Execute %s" (string_of_expr e)
   | ExecuteSeqI e ->
     sprintf " Execute %s" (string_of_expr e)
+  | PerformActionI e ->
+    sprintf " PerformAction %s" (string_of_expr e)
   | PerformI (id, el) ->
     sprintf " %s" (string_of_expr (CallE (id, el) $$ instr.at % (Il.Ast.VarT ("TODO" $ no_region, []) $ no_region)))
   | ExitI a ->
@@ -583,6 +585,7 @@ let rec structured_string_of_instr' depth instr =
     ^ ")"
   | ExecuteI e -> "ExecuteI (" ^ structured_string_of_expr e ^ ")"
   | ExecuteSeqI e -> "ExecuteSeqI (" ^ structured_string_of_expr e ^ ")"
+  | PerformActionI e -> "PerformActionI (" ^ structured_string_of_expr e ^ ")"
   | PerformI (id, el) -> "PerformI (" ^ id ^ ",[ " ^ structured_string_of_args el ^ " ])"
   | ExitI a -> "ExitI (" ^ string_of_atom a ^ ")"
   | ReplaceI (e1, p, e2) ->

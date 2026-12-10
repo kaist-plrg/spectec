@@ -361,12 +361,11 @@ let animate_prems known_vars prems =
 let animate_rule r = match r.it with
   | RuleD(id, _ , _, _, _) when id.it = "pure" || id.it = "read" -> r (* TODO: remove this line *)
   | RuleD(id, binds, mixop, args, prems) -> (
-    match (mixop, args.it) with
-    (* lhs ~> rhs *)
-    | (Xl.Mixop.(Infix (Arg (), {it = SqArrow; _}, Arg ())) , TupE ([_lhs; _rhs])) ->
+    match Il2al_util.split_reduction mixop args with
+    | Some _ ->
       let new_prems = animate_prems {empty with varid = Set.of_list Encode.input_vars} prems in
       RuleD(id, binds, mixop, args, new_prems) $ r.at
-    | _ -> r
+    | None -> r
   )
 
 (* Animate clause *)

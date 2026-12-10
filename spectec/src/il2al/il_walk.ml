@@ -100,7 +100,8 @@ and transform_clause t c =
 
 and transform_rule_clause t rc =
   match rc with
-  | (id, e1, e2, ps) -> (id, transform_exp t e1, transform_exp t e2, List.map (transform_prem t) ps)
+  | (id, e1, label, e2, ps) ->
+    (id, transform_exp t e1, Option.map (transform_exp t) label, transform_exp t e2, List.map (transform_prem t) ps)
 
 and transform_rule_def t rd =
   { rd with it = match rd.it with

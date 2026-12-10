@@ -163,16 +163,15 @@ let encode_lhs lhs =
 let encode_rule r =
   match r.it with
   | RuleD(id, binds, mixop, args, prems) ->
-    match (mixop, args.it) with
-    (* lhs ~> rhs *)
-    | (Xl.Mixop.(Infix (Arg (), {it = SqArrow; _}, Arg ())), TupE ([lhs; _rhs])) ->
+    match Il2al_util.split_reduction mixop args with
+    | Some (lhs, _label, _rhs) ->
       let name = String.split_on_char '-' id.it |> List.hd in
       if List.mem name ["pure"; "read"; "trap"; "ctxt"] then (* Administrative rules *)
         r
       else
         let new_prems = encode_lhs lhs in
         RuleD(id, binds, mixop, args, new_prems @ prems) $ r.at
-    | _ -> r
+    | None -> r
 
 (* Encode defs *)
 let rec encode_def d =

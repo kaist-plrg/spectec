@@ -584,11 +584,13 @@ let remove_trivial_assignment il =
   in
   remove_trivial_assignment' [] il
 
-(* Remove all instructions before the `trap` instruction. *)
+(* Remove all instructions before the `trap` instruction,
+   unless some of them perform actions, which are observable even when trapping. *)
 let rec remove_pre_trap il =
+  let is_perform_action i = match i.it with PerformActionI _ -> true | _ -> false in
   let il =
     match (List.rev il) with
-    | {it = TrapI; _} as hd :: _ -> [hd]
+    | {it = TrapI; _} as hd :: tl when not (List.exists is_perform_action tl) -> [hd]
     | _ -> il
   in
 

@@ -700,6 +700,9 @@ let rec valid_instr (env: Env.t) (instr: instr) : Env.t =
     List.iter (valid_arg env) args;
     check_call source id args (TupT [] $ no_region);
     env
+  | PerformActionI expr ->
+    valid_expr env expr;
+    env
   | ReplaceI (expr1, path, expr2) ->
     valid_expr env expr1;
     valid_path env path;

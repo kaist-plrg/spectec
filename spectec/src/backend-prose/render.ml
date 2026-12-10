@@ -1452,6 +1452,8 @@ let rec render_instr env algoname index depth instr =
     sprintf "%s Jump to the continuation of %s." (render_order index depth) (render_expr env label)
   | Al.Ast.ExecuteSeqI e ->
     sprintf "%s Execute the sequence %s." (render_order index depth) (render_expr env e)
+  | Al.Ast.PerformActionI e ->
+    sprintf "%s Perform the action %s." (render_order index depth) (render_expr env e)
   | Al.Ast.PerformI (n, es) ->
     sprintf "%s %s." (render_order index depth) (render_perform env n es)
   | Al.Ast.ExitI a ->

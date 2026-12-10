@@ -164,8 +164,53 @@ let rec preprocess_prem prem =
     preprocess_prem (IfPr e1 $ prem.at) @ preprocess_prem (IfPr e2 $ prem.at)
   | _ -> [ prem ]
 
-let preprocess_rule (rule: rule) : rule =
+(* Inline the definitions of the variables in the label of a step.
+   ex) `lhs ~>_(acts) rhs -- if acts = [RD ...] -- if p`
+       --> `lhs ~>_([RD ...]) rhs -- if p` *)
+let inline_label (rule: rule) : rule =
   let RuleD (id, binds, mixop, exp, prems) = rule.it in
+  match Il2al_util.split_reduction mixop exp with
+  | Some (lhs, Some label, rhs) ->
+    (* A label is a list of actions, possibly built with `ListE` and `CatE` *)
+    let rec occurs x e =
+      Il.Eq.eq_exp e x ||
+      match e.it with
+      | ListE es -> List.exists (occurs x) es
+      | CatE (e1, e2) -> occurs x e1 || occurs x e2
+      | _ -> false
+    in
+    let rec replace (x, def) e =
+      if Il.Eq.eq_exp e x then def else
+      match e.it with
+      | ListE es -> { e with it = ListE (List.map (replace (x, def)) es) }
+      | CatE (e1, e2) -> { e with it = CatE (replace (x, def) e1, replace (x, def) e2) }
+      | _ -> e
+    in
+    let label_def prem =
+      match prem.it with
+      | IfPr { it = CmpE (`EqOp, _, x, def); _ } when occurs x label -> Some (x, def)
+      | _ -> None
+    in
+    let defs, prems' = List.partition_map (fun prem ->
+      match label_def prem with
+      | Some d -> Left d
+      | None -> Right prem
+    ) prems in
+    (* Dropping the definition would leave other uses of its variable unbound *)
+    let used = Il.Free.(free_list free_exp [lhs; rhs] ++ free_prems prems') in
+    List.iter (fun (x, _) ->
+      if Il.Free.(inter (free_exp x) used <> empty) then
+        error x.at (Printf.sprintf
+          "cannot inline the step label `%s`, which is also used outside the label"
+          (Il.Print.string_of_exp x))
+    ) defs;
+    let label' = List.fold_left (fun l d -> replace d l) label defs in
+    let exp' = { exp with it = TupE [lhs; label'; rhs] } in
+    RuleD (id, binds, mixop, exp', prems') $ rule.at
+  | _ -> rule
+
+let preprocess_rule (rule: rule) : rule =
+  let RuleD (id, binds, mixop, exp, prems) = (inline_label rule).it in
   RuleD (id, binds, mixop, exp, List.concat_map preprocess_prem prems) $ rule.at
 
 let preprocess_clause (clause: clause) : clause =
