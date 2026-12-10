@@ -441,26 +441,26 @@ rule Step/elem.drop:
 
 ;; Memory instructions
 
-rule Step_read/load-num-oob-unshared:
+rule Step_read/load-num-unshared_oob:
   z; (CONST at i) (LOAD nt x ao)  ~>  TRAP
   ---- ----
   -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if $(i + ao.OFFSET + $size(nt)/8 > |$mem(z, x).BYTES|)
 
-rule Step_read/load-num-val-unshared:
+rule Step_read/load-num-unshared_val:
   z; (CONST at i) (LOAD nt x ao)  ~>  (CONST nt c)
   ---- ----
   -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if $nbytes_(nt, c) = $mem(z, x).BYTES[i + ao.OFFSET : $size(nt)/8]
 
-rule Step_read/load-num-oob-shared:
+rule Step_read/load-num-shared_oob:
   z; (CONST at i) (LOAD nt x ao)  ~>_(action)  TRAP
   ---- ----
   -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
   -- if $sharetype($mem(z, x).TYPE) = SHARED
   -- if $(i + ao.OFFSET + $size(nt)/8 > |$mem(z, x).BYTES|)
 
-rule Step_read/load-num-val-shared:
+rule Step_read/load-num-shared_val:
   z; (CONST at i) (LOAD nt x ao)  ~>_(action*)  (CONST nt c)
   ---- ----
   -- if action* =
@@ -472,26 +472,26 @@ rule Step_read/load-num-val-shared:
   -- if notears? = $tearing(nt, $($size(nt)/8), $(i + ao.OFFSET))
   -- if $nbytes_(nt, c) = b*
 
-rule Step_read/load-pack-oob-unshared:
+rule Step_read/load-pack-unshared_oob:
   z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>  TRAP
   ---- ----
   -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if $(i + ao.OFFSET + n/8 > |$mem(z, x).BYTES|)
 
-rule Step_read/load-pack-val-unshared:
+rule Step_read/load-pack-unshared_val:
   z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>  (CONST Inn $extend__(n, $size(Inn), sx, c))
   ---- ----
   -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if $ibytes_(n, c) = $mem(z, x).BYTES[i + ao.OFFSET : n/8]
 
-rule Step_read/load-pack-oob-shared:
+rule Step_read/load-pack-shared_oob:
   z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action)  TRAP
   ---- ----
   -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
   -- if $sharetype($mem(z, x).TYPE) = SHARED
   -- if $(i + ao.OFFSET + n/8 > |$mem(z, x).BYTES|)
 
-rule Step_read/load-pack-val-shared:
+rule Step_read/load-pack-shared_val:
   z; (CONST at i) (LOAD Inn (n _ sx) x ao)  ~>_(action*)  (CONST Inn $extend__(n, $size(Inn), sx, c))
   ---- ----
   -- if action* =
