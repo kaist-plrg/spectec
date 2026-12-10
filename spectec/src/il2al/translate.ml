@@ -36,14 +36,8 @@ let check_typ_of_exp (ty: string) (exp: Il.exp) =
 let is_state: Il.exp -> bool = check_typ_of_exp "state"
 let is_store: Il.exp -> bool = check_typ_of_exp "store"
 let is_frame: Il.exp -> bool = check_typ_of_exp "frame"
-(* A configuration is typed `config`, or has the shape `state; instr*` (or `frame; instr*`)
-   whatever its type is called, e.g. `lconfig` when `config` denotes a global configuration *)
-let is_config (exp: Il.exp) =
-  check_typ_of_exp "config" exp ||
-  match exp.it with
-  | Il.CaseE (Mixop.(Infix (Arg (), {it = Atom.Semicolon; _}, Arg ())), {it = TupE [ e1; _ ]; _}) ->
-    is_state e1 || is_frame e1
-  | _ -> false
+let is_config: Il.exp -> bool = check_typ_of_exp "config"
+let is_lconfig: Il.exp -> bool = check_typ_of_exp "lconfig"
 
 let field t = "_" $ Source.no_region, t
 let typ_store = Il.VarT ("store" $ Source.no_region, []) $ Source.no_region
@@ -52,7 +46,7 @@ let typ_state = Il.VarT ("state" $ Source.no_region, []) $ Source.no_region
 let typ_state_arg = Il.TupT [field typ_store; field typ_frame] $ Source.no_region
 
 let split_config (exp: Il.exp): Il.exp * Il.exp =
-  assert(is_config exp);
+  assert(is_config exp || is_lconfig exp);
   match exp.it with
   | Il.CaseE (Mixop.(Infix (Arg (), {it = Atom.Semicolon; _}, Arg ())), {it = TupE [ e1; e2 ]; _})
   when is_state e1 -> e1, e2
@@ -447,7 +441,7 @@ let rec translate_rhs exp =
   (* Context *)
   | _ when is_context exp -> translate_context_rhs exp
   (* Config *)
-  | _ when is_config exp ->
+  | _ when is_config exp || is_lconfig exp ->
     let state, stack = split_config exp in
     let is1 = translate_state state in
     let is2 = translate_rhs stack in
@@ -1008,7 +1002,7 @@ let translate_prems =
 
 (* s; f; e -> `expr * expr * instr list * expr list` *)
 let get_config_return_instrs name idset exp at =
-  assert(is_config exp);
+  assert(is_config exp || is_lconfig exp);
   let state, rhs = split_config exp in
   let store, f = split_state state in
 
@@ -1028,7 +1022,7 @@ let get_config_return_instrs name idset exp at =
 let translate_helper_body name clause =
   let Il.DefD (_, as_, exp, prems) = clause.it in
   let return_instrs =
-    if is_config exp then
+    if is_config exp || is_lconfig exp then
       let idset = Il.Free.(union (free_clause clause) (free_list free_arg as_)).varid in
       get_config_return_instrs name idset exp clause.at
     else
