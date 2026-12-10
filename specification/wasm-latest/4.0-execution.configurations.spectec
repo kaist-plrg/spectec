@@ -351,6 +351,9 @@ def $growmem(meminst, n) = meminst'
 syntax storeval = 
   | val | BYTES byte*
 
+def $sharetype(memtype) : share
+def $sharetype(at lim sh PAGE) = sh
+
 def $time(event): timestamp
 def $time(ev) = ev.TIME
 
