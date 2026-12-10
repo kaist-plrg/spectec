@@ -262,7 +262,7 @@ def $func(state, funcidx) : funcinst        hint(show %.FUNCS[%])   hint(macro "
 def $data(state, dataidx) : datainst        hint(show %.DATAS[%])   hint(macro "Z%")
 def $elem(state, tableidx) : eleminst       hint(show %.ELEMS[%])   hint(macro "Z%")
 def $local(state, localidx) : val?          hint(show %.LOCALS[%])  hint(macro "Z%")
-def $c_frame_mem_modules(state, memidx) : memaddr    hint(show %f.MEMS[%])  hint(macro "Z%")
+def $c_frame_mem_modules(state, memidx) : memaddr    hint(show %.MODULE.MEMS[%])  hint(macro "Z%")
 
 def $type((s; f), x) = f.MODULE.TYPES[x]
 def $tag((s; f), x) = s.TAGS[f.MODULE.TAGS[x]]

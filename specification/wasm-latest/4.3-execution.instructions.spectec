@@ -463,7 +463,7 @@ rule Step_read/load-num-oob-shared:
   -- if action = (RD UNORD ((REGLEN a) 0) (CONST I32 n))
   -- if mi = $mem(z, x)
   -- if mi.TYPE = addrtype limits SHARED PAGE
-  -- if a = $moduleinst(z).MEMS[x]
+  -- if a = $c_frame_mem_modules(z, x)
   -- if ea = $(i + ao.OFFSET)
   -- if n = |mi.BYTES|
   -- if $(ea + $size(nt)/8 > n)
@@ -476,7 +476,7 @@ rule Step_read/load-num-val-shared:
       (RD UNORD ((REGDATA a) ea) (BYTES b*) notears?)
   -- if mi = $mem(z, x)
   -- if mi.TYPE = addrtype limits SHARED PAGE
-  -- if a = $moduleinst(z).MEMS[x]
+  -- if a = $c_frame_mem_modules(z, x)
   -- if ea = $(i + ao.OFFSET)
   -- if n = |mi.BYTES|
   -- if $(ea + $size(nt)/8 <= n)
