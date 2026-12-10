@@ -1006,7 +1006,12 @@ let hide_state instr =
     let access = { (mk_access ps s) with note } in
     [ appendI (access , e) ~at:at ]
   (* Append & Return *)
-  | ReturnI (Some ({ it = TupE [ { it = ExtE (s, ps, { it = ListE [ e1 ]; _ }, Back); note; _ }; e2 ]; _  })) when is_store s ->
+  | ReturnI (Some ({ it = TupE ({ it = ExtE (s, ps, { it = ListE [ e1 ]; _ }, Back); note; _ } :: (_ :: _ as es)); _ })) when is_store s ->
+    let e2 =
+      match es with
+      | [ e ] -> e
+      | _ -> tupE es ~note:(Il.Ast.TupT (List.map (fun e -> "_" $ no_region, e.note) es) $ no_region)
+    in
     let addr = varE "a" ~note:e2.note in
     let access = {(mk_access ps s) with note } in
     [ letI (addr, e2) ~at:at;
