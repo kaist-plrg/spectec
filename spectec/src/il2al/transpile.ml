@@ -798,26 +798,10 @@ let rec merge_isdefined instrs =
 
 (* Remove case check for a single case type *)
 let remove_trivial_case_check instr =
-  let get_typ_cases typ =
-    match typ.it with
-    | Il.Ast.VarT (id, _) ->
-      (* TODO: Find specific inst using args of VarT *)
-      (match Il.Env.find_typ !Al.Valid.il_env id with
-      | _, [ { it = InstD (_, _, { it = VariantT tcs; _ }); _ } ] -> Some tcs
-      | _ -> None
-      )
-    | _ -> None
-  in
-
   let rec is_trivial_case_check e =
     match e.it with
     | IterE (e', _) -> is_trivial_case_check e'
-    | IsCaseOfE (expr, atom) ->
-      (match get_typ_cases expr.note with
-      | Some [ mixop, _, _ ] ->
-        List.exists (List.mem atom) (Mixop.flatten mixop)
-      | _  -> false
-      )
+    | IsCaseOfE (expr, atom) -> is_single_case expr.note atom
     | _ -> false
   in
 
