@@ -503,7 +503,7 @@ rule Step_read/load-pack-shared_val:
   -- if notears? = $tearing(Inn, $(n/8), $(i + ao.OFFSET))
   -- if $ibytes_(n, c) = b*
 
-rule Step_read/vload-val-unshared:
+rule Step_read/vload-unshared_val:
   z; (CONST at i) (VLOAD V128 x ao)  ~>  (VCONST V128 c)
   ---- ----
   -- if (
@@ -513,13 +513,13 @@ rule Step_read/vload-val-unshared:
   -- if $vbytes_(V128, c) = $mem(z, x).BYTES[i + ao.OFFSET : $vsize(V128)/8]
   -- if $(i + ao.OFFSET + $vsize(V128)/8 <= |$mem(z, x).BYTES|)
 
-rule Step_read/vload-oob-unshared:
+rule Step_read/vload-unshared_oob:
   z; (CONST at i) (VLOAD V128 x ao)  ~>  TRAP
   ---- ----
   -- otherwise
   -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
 
-rule Step_read/vload-oob-shared:
+rule Step_read/vload-shared_oob:
   z; (CONST at i) (VLOAD V128 x ao)  ~>_(action*)
   TRAP
   ---- ----
@@ -531,7 +531,7 @@ rule Step_read/vload-oob-shared:
   -- if nlen = |$mem(z, x).BYTES|
   -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
 
-rule Step_read/vload-val-shared:
+rule Step_read/vload-shared_val:
   z; (CONST at i) (VLOAD V128 x ao)  ~>_(action*)
   (VCONST V128 c)
   ---- ----
@@ -545,7 +545,7 @@ rule Step_read/vload-val-shared:
   -- if $vbytes_(V128, c) = $mem(z, x).BYTES[i + ao.OFFSET : $vsize(V128)/8]
   -- if $(i + ao.OFFSET + $vsize(V128)/8 <= |$mem(z, x).BYTES|)
 
-rule Step_read/vload-pack-val-unshared:
+rule Step_read/vload-pack-unshared_val:
   z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>  (VCONST V128 c)
   ---- ----
   -- if (
@@ -557,13 +557,13 @@ rule Step_read/vload-pack-val-unshared:
      /\ $jsizenn(Jnn) = $(M * 2)
   -- if $(i + ao.OFFSET + M * K/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload-pack-oob-unshared:
+rule Step_read/vload-pack-unshared_oob:
   z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>  TRAP
   ---- ----
   -- otherwise
   -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
 
-rule Step_read/vload-pack-oob-shared:
+rule Step_read/vload-pack-shared_oob:
   z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>_(action*)
   TRAP
   ---- ----
@@ -575,7 +575,7 @@ rule Step_read/vload-pack-oob-shared:
         )
   -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
 
-rule Step_read/vload-pack-val-shared:
+rule Step_read/vload-pack-shared_val:
   z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>_(action*) 
   (VCONST V128 c)
   ---- ----
@@ -591,7 +591,7 @@ rule Step_read/vload-pack-val-shared:
      /\ $jsizenn(Jnn) = $(M * 2)
   -- if $(i + ao.OFFSET + M * K/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload-splat-val-unshared:
+rule Step_read/vload-splat-unshared_val:
   z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>  (VCONST V128 c)
   ---- ----
   -- if (
@@ -604,13 +604,13 @@ rule Step_read/vload-splat-val-unshared:
   -- if c = $inv_lanes_(Jnn X M, j^M)
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload-splat-oob-unshared:
+rule Step_read/vload-splat-unshared_oob:
   z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>  TRAP
   ---- ----
   -- otherwise
   -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
 
-rule Step_read/vload-splat-oob-shared:
+rule Step_read/vload-splat-shared_oob:
   z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>_(action*)
   TRAP
   ---- ----
@@ -622,7 +622,7 @@ rule Step_read/vload-splat-oob-shared:
         )
   -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
 
-rule Step_read/vload-splat-val-shared:
+rule Step_read/vload-splat-shared_val:
   z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>_(action*)
   (VCONST V128 c)
   ---- ----
@@ -639,7 +639,7 @@ rule Step_read/vload-splat-val-shared:
   -- if c = $inv_lanes_(Jnn X M, j^M)
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload-zero-val-unshared:
+rule Step_read/vload-zero-unshared_val:
   z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>  (VCONST V128 c)
   ---- ----
   -- if (
@@ -650,13 +650,13 @@ rule Step_read/vload-zero-val-unshared:
   -- if c = $extend__(N, 128, U, j)
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload-zero-oob-unshared:
+rule Step_read/vload-zero-unshared_oob:
   z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>  TRAP
   ---- ----
   -- otherwise
   -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
 
-rule Step_read/vload-zero-oob-shared:
+rule Step_read/vload-zero-shared_oob:
   z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>_(action*)
   TRAP
   ---- ----
@@ -668,7 +668,7 @@ rule Step_read/vload-zero-oob-shared:
         )
   -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
 
-rule Step_read/vload-zero-val-shared:
+rule Step_read/vload-zero-shared_val:
   z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>_(action*)
   (VCONST V128 c)
   ---- ----
@@ -683,7 +683,7 @@ rule Step_read/vload-zero-val-shared:
   -- if c = $extend__(N, 128, U, j)
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload_lane-val-unshared:
+rule Step_read/vload_lane-unshared_val:
   z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>  (VCONST V128 c)
   ---- ----
   -- if (
@@ -696,13 +696,13 @@ rule Step_read/vload_lane-val-unshared:
   -- if c = $inv_lanes_(Jnn X M, $lanes_(Jnn X M, c_1)[[j] = k])
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload_lane-oob-unshared:
+rule Step_read/vload_lane-unshared_oob:
   z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>  TRAP
   ---- ----
   -- otherwise
   -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
 
-rule Step_read/vload_lane-oob-shared:
+rule Step_read/vload_lane-shared_oob:
   z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>_(action*)
   TRAP
   ---- ----
@@ -714,7 +714,7 @@ rule Step_read/vload_lane-oob-shared:
         )
   -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
 
-rule Step_read/vload_lane-val-shared:
+rule Step_read/vload_lane-shared_val:
   z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>_(action*)
   (VCONST V128 c)
   ---- ----
