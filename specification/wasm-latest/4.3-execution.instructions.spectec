@@ -731,105 +731,69 @@ rule Step_read/vload_lane-shared_val:
   -- if c = $inv_lanes_(Jnn X M, $lanes_(Jnn X M, c_1)[[j] = k])
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step/store-num-val-unshared:
-  z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $($size(nt)/8), b*);  eps
-  ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  ;; TODO(3, rossberg): enable otherwise?
-  -- if b* = $nbytes_(nt, c)
-  -- if $(i + ao.OFFSET + $size(nt)/8) <= |$mem(z, x).BYTES|
-
-rule Step/store-num-oob-unshared:
+rule Step/store-num-unshared_oob:
   z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>  z; TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + $size(nt)/8 > |$mem(z, x).BYTES|)
 
-rule Step/store-num-oob-shared:
-  z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>_(action*)
-  z; TRAP
+rule Step/store-num-unshared_val:
+  z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $($size(nt)/8), b*);  eps
   ---- ----
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if  a = $c_frame_mem_modules(z, 0) 
-  -- if  ord = UNORD 
-  -- if  notears? = $tearing(nt, $($size(nt)/8), ao.OFFSET) 
-  -- if  storemem = $mem(z, x) 
-  -- if  ea = $(i + ao.OFFSET) 
-  -- if  nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits shared PAGE
-
-rule Step/store-num-val-shared:
-  z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>_(action*)
-  $with_mem(z, x, $(i + ao.OFFSET), $($size(nt)/8), b*);  eps
-  ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (WR ord ((REGDATA a) ea) (BYTES b*) notears?))  
-  -- if  a = $c_frame_mem_modules(z, 0) 
-  -- if  ord = UNORD 
-  -- if  notears? = $tearing(nt, $($size(nt)/8), ao.OFFSET) 
-  -- if  storemem = $mem(z, x) 
-  -- if  ea = $(i + ao.OFFSET) 
-  -- if  nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits shared PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   ;; TODO(3, rossberg): enable otherwise?
   -- if b* = $nbytes_(nt, c)
-  -- if $(i + ao.OFFSET + $size(nt)/8) <= |$mem(z, x).BYTES|
 
-rule Step/store-pack-val-unshared:
-  z; (CONST at i) (CONST Inn c) (STORE Inn n x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
+rule Step/store-num-shared_oob:
+  z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>_(action)  z; TRAP
   ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  ;; TODO(3, rossberg): enable otherwise?
-  -- if b* = $ibytes_(n, $wrap__($size(Inn), n, c))
-  -- if $(i + ao.OFFSET + n/8) <= |$mem(z, x).BYTES|
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + $size(nt)/8 > |$mem(z, x).BYTES|)
 
-rule Step/store-pack-oob-unshared:
+rule Step/store-num-shared_val:
+  z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>_(action*)  $with_mem(z, x, $(i + ao.OFFSET), $($size(nt)/8), b*);  eps
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (WR UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*) notears?)
+  -- if $(i + ao.OFFSET + $size(nt)/8 <= |$mem(z, x).BYTES|)
+  ;; TODO(3, rossberg): enable otherwise?
+  -- if b* = $nbytes_(nt, c)
+  -- if notears? = $tearing(nt, $($size(nt)/8), $(i + ao.OFFSET))
+
+rule Step/store-pack-unshared_oob:
   z; (CONST at i) (CONST Inn c) (STORE Inn n x ao)  ~>  z; TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + n/8 > |$mem(z, x).BYTES|)
 
-rule Step/store-pack-oob-shared:
-  z; (CONST at i) (CONST Inn c) (STORE Inn n x ao)  ~>_(action*)
-  z; TRAP
+rule Step/store-pack-unshared_val:
+  z; (CONST at i) (CONST Inn c) (STORE Inn n x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
   ---- ----
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if  a = $c_frame_mem_modules(z, 0) 
-  -- if  ord = UNORD 
-  -- if  notears? = $tearing(Inn, $(n/8), ao.OFFSET) 
-  -- if  storemem = $mem(z, x) 
-  -- if  ea = $(i + ao.OFFSET) 
-  -- if  nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits shared PAGE
-
-rule Step/store-pack-val-shared:
-  z; (CONST at i) (CONST Inn c) (STORE Inn n x ao)  ~>_(action*)
-  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
-  ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (WR ord ((REGDATA a) ea) (BYTES b*) notears?))  
-  -- if  a = $c_frame_mem_modules(z, 0) 
-  -- if  ord = UNORD 
-  -- if  notears? = $tearing(Inn, $(n/8), ao.OFFSET) 
-  -- if  storemem = $mem(z, x) 
-  -- if  ea = $(i + ao.OFFSET) 
-  -- if  nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits shared PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   ;; TODO(3, rossberg): enable otherwise?
   -- if b* = $ibytes_(n, $wrap__($size(Inn), n, c))
-  -- if $(i + ao.OFFSET + n/8) <= |$mem(z, x).BYTES|
+
+rule Step/store-pack-shared_oob:
+  z; (CONST at i) (CONST Inn c) (STORE Inn n x ao)  ~>_(action)  z; TRAP
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + n/8 > |$mem(z, x).BYTES|)
+
+rule Step/store-pack-shared_val:
+  z; (CONST at i) (CONST Inn c) (STORE Inn n x ao)  ~>_(action*)  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (WR UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*) notears?)
+  -- if $(i + ao.OFFSET + n/8 <= |$mem(z, x).BYTES|)
+  ;; TODO(3, rossberg): enable otherwise?
+  -- if b* = $ibytes_(n, $wrap__($size(Inn), n, c))
+  -- if notears? = $tearing(Inn, $(n/8), $(i + ao.OFFSET))
 
 rule Step/vstore-val-unshared:
   z; (CONST at i) (VCONST V128 c) (VSTORE V128 x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $($vsize(V128)/8), b*);  eps
