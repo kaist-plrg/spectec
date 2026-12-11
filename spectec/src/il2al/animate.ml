@@ -346,6 +346,20 @@ let animate_prems known_vars prems =
     | xs -> List.map List.rev xs, false
   in
 
+  (* Knuth failed, and the best attempt is used instead. Warn if it is because
+     some variables cannot be defined by any premise *)
+  if k_fail then (
+    let all_vars = non_other |> List.map (free_prem false) |> List.fold_left union empty in
+    let unknown_vars = (diff all_vars known_vars).varid |> Set.elements in
+    let len_prem = List.length non_other in
+    let definable = List.concat_map (fun (_, _, coverings) -> coverings) rows in
+    let undefinable = List.filteri (fun k _ -> not (List.mem (len_prem + k) definable)) unknown_vars in
+    if undefinable <> [] then
+      Error.print_warn (over_region (List.map at prems))
+        ("prose translation: no premise defines " ^ String.concat ", " undefinable
+         ^ "; the generated algorithm may be incomplete")
+  );
+
   (* 2. Reorder *)
   let best' = ref (-1, []) in
   match List.find_map (fun cand -> select_pops cand other known_vars best') candidates with
