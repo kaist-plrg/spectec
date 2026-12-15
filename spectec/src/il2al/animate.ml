@@ -129,6 +129,11 @@ let is_pop env row =
     | _ -> false)
   | _ -> false
 
+(* Conditions that become ready together keep the order of their premises *)
+let by_premise_order rows =
+  let index (_, _, coverings) = List.hd coverings in
+  List.stable_sort (fun r1 r2 -> compare (index r1) (index r2)) rows
+
 (* iteratively select pop, condition and assignment premises,
  * effectively sorting the premises as a result. *)
 let rec select_pops prems acc env fb =
@@ -155,7 +160,7 @@ and select_tight prems acc env fb =
   | [] -> Some acc
   | _ ->
     let (tights, non_tights) = List.partition (is_tight env) prems in
-    select_assign non_tights (acc @ List.map unwrap tights) env fb
+    select_assign non_tights (acc @ List.map unwrap (by_premise_order tights)) env fb
 
 and select_assign prems acc env fb =
   match prems with
