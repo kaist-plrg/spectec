@@ -440,6 +440,15 @@ let unify_if_head instr =
     h @ [ eitherI (insert_nop il1', insert_nop il2') ~at:at ]
   | _ -> [ instr ]
 
+(* If c then (If p then A) else (If p then B) --> If p then (If c then A else B) *)
+let hoist_common_cond instr =
+  let at = instr.at in
+  match instr.it with
+  | IfI (c, [ { it = IfI (p1, il1, []); _ } ], [ { it = IfI (p2, il2, []); _ } ])
+    when Eq.eq_expr p1 p2 ->
+    ifI (p1, [ ifI (c, il1, il2) ~at ], []) ~at
+  | _ -> instr
+
 (* If c then (A; C) else (B; C) --> If c then A else B; C *)
 let unify_if_tail instr =
   let at = instr.at in
@@ -867,7 +876,8 @@ let rec enhance_readability instrs =
     Al.Walk.base_walker.walk_expr walker expr1
   in
   let post_instr =
-    unify_if_head
+    lift hoist_common_cond
+    >>@ unify_if_head
     >>@ lift swap_if
     >>@ early_exit
     >>@ unify_if_tail
