@@ -350,6 +350,19 @@ let animate_prems known_vars prems =
     | [] -> [ snd !best ], true
     | xs -> List.map List.rev xs, false
   in
+  (* Prefer the candidates whose variables are defined by earlier premises *)
+  let defining_premises candidate =
+    candidate
+    |> List.concat_map (fun (tag, _, coverings) ->
+      match tag, coverings with
+      | Assign _, i :: vars -> List.map (fun v -> (v, i)) vars
+      | _ -> [])
+    |> List.sort compare
+    |> List.map snd
+  in
+  let candidates =
+    List.stable_sort (fun c1 c2 -> compare (defining_premises c1) (defining_premises c2)) candidates
+  in
 
   (* Knuth failed, and the best attempt is used instead. Warn if it is because
      some variables cannot be defined by any premise *)

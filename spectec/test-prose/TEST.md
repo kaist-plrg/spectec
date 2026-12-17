@@ -1483,33 +1483,35 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Pop the value :math:`({t'}{.}\mathsf{const}~c)` from the stack.
 
-#. Assert: Due to validation, a value is on the top of the stack.
+#. Assert: Due to validation, a value of number type :math:`\mathsf{i{\scriptstyle 32}}` is on the top of the stack.
 
 #. Pop the value :math:`(\mathsf{i{\scriptstyle 32}}{.}\mathsf{const}~i)` from the stack.
 
-#. Assert: Due to validation, :math:`t = {t'}`.
-
 #. If :math:`{{\mathit{sz}}^?}` is not defined, then:
 
-   a. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{t'}|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
+   a. Assert: Due to validation, :math:`{t'} = t`.
+
+   #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|t|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{t'}}(c)`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{t}(c)`.
 
-   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{t'}|} / 8] = {b^\ast}]`.
+   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|t|} / 8] = {b^\ast}]`.
 
 #. Else:
 
-   a. Assert: Due to validation, :math:`{t'}` is :math:`{\mathsf{i}}{n}`.
+   a. Let :math:`n` be :math:`{{\mathit{sz}}^?}`.
 
-   #. Let :math:`n` be :math:`{{\mathit{sz}}^?}`.
+   #. Assert: Due to validation, :math:`t` is :math:`{\mathsf{i}}{n}`.
+
+   #. Assert: Due to validation, :math:`{t'} = t`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{t'}|}, n}(c))`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|t|}, n}(c))`.
 
    #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : n / 8] = {b^\ast}]`.
 
@@ -3746,21 +3748,22 @@ Step/store t sz? ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type num is on the top of the stack.
 3. Pop the value (t'.CONST c) from the stack.
-4. Assert: Due to validation, a value is on the top of the stack.
+4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
-6. Assert: Due to validation, (t = t').
-7. If sz? is not defined, then:
-  a. If (((i + ao.OFFSET) + ($size(t') / 8)) > |$mem(z, 0).BYTES|), then:
+6. If sz? is not defined, then:
+  a. Assert: Due to validation, (t' = t).
+  b. If (((i + ao.OFFSET) + ($size(t) / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  b. Let b* be $bytes_(t', c).
-  c. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(t') / 8), b*).
-8. Else:
-  a. Assert: Due to validation, t' is Inn.
-  b. Let ?(n) be sz?.
-  c. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
+  c. Let b* be $bytes_(t, c).
+  d. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(t) / 8), b*).
+7. Else:
+  a. Let ?(n) be sz?.
+  b. Assert: Due to validation, t is Inn.
+  c. Assert: Due to validation, (t' = t).
+  d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  d. Let b* be $ibytes_(n, $wrap__($size(t'), n, c)).
-  e. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
+  e. Let b* be $ibytes_(n, $wrap__($size(t), n, c)).
+  f. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
 
 Step/memory.grow
 1. Let z be the current state.
@@ -6850,15 +6853,15 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
       #) Push the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c)` to the stack.
 
-#. Else if :math:`{\mathrm{zeroop}}({\mathit{vcvtop}})` is not defined and :math:`M = {M'}`, then:
+#. Else if :math:`{\mathrm{zeroop}}({\mathit{vcvtop}})` is not defined and :math:`{M'} = M`, then:
 
-   a. Let :math:`{{\mathit{ci}}^\ast}` be :math:`{{\mathrm{lanes}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{{M'}}}(c_1)`.
+   a. Let :math:`{{\mathit{ci}}^\ast}` be :math:`{{\mathrm{lanes}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{M}}(c_1)`.
 
-   #. Let :math:`{{{\mathit{cj}}^\ast}^\ast}` be :math:`{\Large\times}~{{{\mathrm{vcvtop}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{{M'}}, {{{\mathsf{i}}{n}}_2}{\mathsf{x}}{{M'}}}({\mathit{vcvtop}}, {\mathit{ci}})^\ast}`.
+   #. Let :math:`{{{\mathit{cj}}^\ast}^\ast}` be :math:`{\Large\times}~{{{\mathrm{vcvtop}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{M}, {{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({\mathit{vcvtop}}, {\mathit{ci}})^\ast}`.
 
-   #. If :math:`{|{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{{M'}}}({{\mathit{cj}}^\ast})^\ast}|} > 0`, then:
+   #. If :math:`{|{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({{\mathit{cj}}^\ast})^\ast}|} > 0`, then:
 
-      1) Let :math:`c` be an element of :math:`{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{{M'}}}({{\mathit{cj}}^\ast})^\ast}`.
+      1) Let :math:`c` be an element of :math:`{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({{\mathit{cj}}^\ast})^\ast}`.
 
       #) Push the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c)` to the stack.
 
@@ -7615,33 +7618,35 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Pop the value :math:`({\mathit{nt}'}{.}\mathsf{const}~c)` from the stack.
 
-#. Assert: Due to validation, a value is on the top of the stack.
+#. Assert: Due to validation, a value of number type :math:`\mathsf{i{\scriptstyle 32}}` is on the top of the stack.
 
 #. Pop the value :math:`(\mathsf{i{\scriptstyle 32}}{.}\mathsf{const}~i)` from the stack.
 
-#. Assert: Due to validation, :math:`{\mathit{nt}} = {\mathit{nt}'}`.
-
 #. If :math:`{{\mathit{sz}}^?}` is not defined, then:
 
-   a. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}'}|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
+   a. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
+
+   #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}}|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}'}}(c)`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}}}(c)`.
 
-   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}'}|} / 8] = {b^\ast}]`.
+   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}}|} / 8] = {b^\ast}]`.
 
 #. Else:
 
-   a. Assert: Due to validation, :math:`{\mathit{nt}'}` is :math:`{\mathsf{i}}{n}`.
+   a. Let :math:`n` be :math:`{{\mathit{sz}}^?}`.
 
-   #. Let :math:`n` be :math:`{{\mathit{sz}}^?}`.
+   #. Assert: Due to validation, :math:`{\mathit{nt}}` is :math:`{\mathsf{i}}{n}`.
+
+   #. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}'}|}, n}(c))`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}}|}, n}(c))`.
 
    #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : n / 8] = {b^\ast}]`.
 
@@ -11861,11 +11866,11 @@ Step_pure/vcvtop Lnn_2 X M Lnn_1 X M' vcvtop
   d. If (|$inv_lanes_(Lnn_2 X M, cj*)*| > 0), then:
     1) Let c be an element of $inv_lanes_(Lnn_2 X M, cj*)*.
     2) Push the value (V128.CONST c) to the stack.
-4. Else if ($zeroop(vcvtop) is not defined /\ (M = M')), then:
-  a. Let ci* be $lanes_(Lnn_1 X M', c_1).
-  b. Let cj** be $setproduct_(`lane_(Lnn_2), $vcvtop__(Lnn_1 X M', Lnn_2 X M', vcvtop, ci)*).
-  c. If (|$inv_lanes_(Lnn_2 X M', cj*)*| > 0), then:
-    1) Let c be an element of $inv_lanes_(Lnn_2 X M', cj*)*.
+4. Else if ($zeroop(vcvtop) is not defined /\ (M' = M)), then:
+  a. Let ci* be $lanes_(Lnn_1 X M, c_1).
+  b. Let cj** be $setproduct_(`lane_(Lnn_2), $vcvtop__(Lnn_1 X M, Lnn_2 X M, vcvtop, ci)*).
+  c. If (|$inv_lanes_(Lnn_2 X M, cj*)*| > 0), then:
+    1) Let c be an element of $inv_lanes_(Lnn_2 X M, cj*)*.
     2) Push the value (V128.CONST c) to the stack.
 5. If (($zeroop(vcvtop) = ?(ZERO)) /\ (Lnn_1 is numtype /\ Lnn_2 is numtype)), then:
   a. Let ci* be $lanes_(Lnn_1 X M', c_1).
@@ -12226,21 +12231,22 @@ Step/store nt sz? ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type num is on the top of the stack.
 3. Pop the value (nt'.CONST c) from the stack.
-4. Assert: Due to validation, a value is on the top of the stack.
+4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
-6. Assert: Due to validation, (nt = nt').
-7. If sz? is not defined, then:
-  a. If (((i + ao.OFFSET) + ($size(nt') / 8)) > |$mem(z, 0).BYTES|), then:
+6. If sz? is not defined, then:
+  a. Assert: Due to validation, (nt' = nt).
+  b. If (((i + ao.OFFSET) + ($size(nt) / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  b. Let b* be $nbytes_(nt', c).
-  c. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(nt') / 8), b*).
-8. Else:
-  a. Assert: Due to validation, nt' is Inn.
-  b. Let ?(n) be sz?.
-  c. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
+  c. Let b* be $nbytes_(nt, c).
+  d. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(nt) / 8), b*).
+7. Else:
+  a. Let ?(n) be sz?.
+  b. Assert: Due to validation, nt is Inn.
+  c. Assert: Due to validation, (nt' = nt).
+  d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  d. Let b* be $ibytes_(n, $wrap__($size(nt'), n, c)).
-  e. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
+  e. Let b* be $ibytes_(n, $wrap__($size(nt), n, c)).
+  f. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
 
 Step/vstore V128 ao
 1. Let z be the current state.
@@ -20719,33 +20725,35 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Pop the value :math:`({\mathit{nt}'}{.}\mathsf{const}~c)` from the stack.
 
-#. Assert: Due to validation, a value is on the top of the stack.
+#. Assert: Due to validation, a number value is on the top of the stack.
 
 #. Pop the value :math:`({\mathit{at}}{.}\mathsf{const}~i)` from the stack.
 
-#. Assert: Due to validation, :math:`{\mathit{nt}} = {\mathit{nt}'}`.
-
 #. If :math:`{{\mathit{storeop}}^?}` is not defined, then:
 
-   a. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}'}|} / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
+   a. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
+
+   #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}}|} / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}'}}(c)`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}}}(c)`.
 
-   #. Replace :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}'}|} / 8]` with :math:`{b^\ast}`.
+   #. Replace :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}}|} / 8]` with :math:`{b^\ast}`.
 
 #. Else:
 
-   a. Assert: Due to validation, :math:`{\mathit{nt}'}` is address type.
+   a. Let :math:`n` be :math:`{{\mathit{storeop}}^?}`.
 
-   #. Let :math:`n` be :math:`{{\mathit{storeop}}^?}`.
+   #. Assert: Due to validation, :math:`{\mathit{nt}}` is address type.
+
+   #. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}'}|}, n}(c))`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}}|}, n}(c))`.
 
    #. Replace :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : n / 8]` with :math:`{b^\ast}`.
 
@@ -25125,13 +25133,13 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 ...................................................................................................................................
 
 
-1. If :math:`M = {M'}` and :math:`{\mathrm{halfop}}({{{\mathsf{i}}{N}}_1}{\mathsf{x}}{{M'}}, {{{\mathsf{i}}{N}}_2}{\mathsf{x}}{{M'}}, {\mathit{vcvtop}})` is not defined and :math:`{\mathrm{zeroop}}({{{\mathsf{i}}{N}}_1}{\mathsf{x}}{{M'}}, {{{\mathsf{i}}{N}}_2}{\mathsf{x}}{{M'}}, {\mathit{vcvtop}})` is not defined, then:
+1. If :math:`{M'} = M` and :math:`{\mathrm{halfop}}({{{\mathsf{i}}{N}}_1}{\mathsf{x}}{M}, {{{\mathsf{i}}{N}}_2}{\mathsf{x}}{M}, {\mathit{vcvtop}})` is not defined and :math:`{\mathrm{zeroop}}({{{\mathsf{i}}{N}}_1}{\mathsf{x}}{M}, {{{\mathsf{i}}{N}}_2}{\mathsf{x}}{M}, {\mathit{vcvtop}})` is not defined, then:
 
-   a. Let :math:`{c_1^\ast}` be :math:`{{\mathrm{lanes}}}_{{{{\mathsf{i}}{N}}_1}{\mathsf{x}}{{M'}}}(v_1)`.
+   a. Let :math:`{c_1^\ast}` be :math:`{{\mathrm{lanes}}}_{{{{\mathsf{i}}{N}}_1}{\mathsf{x}}{M}}(v_1)`.
 
-   #. Let :math:`{{c^\ast}^\ast}` be :math:`{\Large\times}~{{{\mathrm{lcvtop}}}_{{{{\mathsf{i}}{N}}_1}{\mathsf{x}}{{M'}}, {{{\mathsf{i}}{N}}_2}{\mathsf{x}}{{M'}}}({\mathit{vcvtop}}, c_1)^\ast}`.
+   #. Let :math:`{{c^\ast}^\ast}` be :math:`{\Large\times}~{{{\mathrm{lcvtop}}}_{{{{\mathsf{i}}{N}}_1}{\mathsf{x}}{M}, {{{\mathsf{i}}{N}}_2}{\mathsf{x}}{M}}({\mathit{vcvtop}}, c_1)^\ast}`.
 
-   #. Let :math:`v` be an element of :math:`{{{{{\mathrm{lanes}}}_{{{{\mathsf{i}}{N}}_2}{\mathsf{x}}{{M'}}}^{{-1}}}}{({c^\ast})}^\ast}`.
+   #. Let :math:`v` be an element of :math:`{{{{{\mathrm{lanes}}}_{{{{\mathsf{i}}{N}}_2}{\mathsf{x}}{M}}^{{-1}}}}{({c^\ast})}^\ast}`.
 
    #. Return :math:`v`.
 
@@ -25392,21 +25400,25 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`{\mathit{fieldval}}`.
 
+#. If not :math:`{\mathit{storagetype}}` is packed type, then:
+
+   a. Fail.
+
 #. If :math:`{\mathit{fieldval}}` is not some :math:`{\mathit{packtype}}{.}\mathsf{pack}~{i}{N}`, then:
 
    a. Fail.
 
-#. Let :math:`({\mathit{packtype}}{.}\mathsf{pack}~i)` be the destructuring of :math:`{\mathit{fieldval}}`.
+#. Let :math:`({\mathit{packtype}}_0{.}\mathsf{pack}~i)` be the destructuring of :math:`{\mathit{fieldval}}`.
 
-#. If :math:`{{\mathit{sx}'}^?}` is not defined, then:
+#. If :math:`{\mathit{packtype}}_0 \neq {\mathit{storagetype}}`, then:
 
    a. Fail.
 
-#. Let :math:`{\mathit{sx}}` be :math:`{{\mathit{sx}'}^?}`.
+#. If :math:`{{\mathit{sx}'}^?}` is defined, then:
 
-#. If :math:`{\mathit{storagetype}} = {\mathit{packtype}}`, then:
+   a. Let :math:`{\mathit{sx}}` be :math:`{{\mathit{sx}'}^?}`.
 
-   a. Return :math:`(\mathsf{i{\scriptstyle 32}}{.}\mathsf{const}~{{{{\mathrm{extend}}}_{{|{\mathit{packtype}}|}, 32}^{{\mathit{sx}}}}}{(i)})`.
+   #. Return :math:`(\mathsf{i{\scriptstyle 32}}{.}\mathsf{const}~{{{{\mathrm{extend}}}_{{|{\mathit{storagetype}}|}, 32}^{{\mathit{sx}}}}}{(i)})`.
 
 #. Fail.
 
@@ -30301,21 +30313,22 @@ Step/store nt storeop_? x ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type num is on the top of the stack.
 3. Pop the value (nt'.CONST c) from the stack.
-4. Assert: Due to validation, a value is on the top of the stack.
+4. Assert: Due to validation, a value of value type num is on the top of the stack.
 5. Pop the value (at.CONST i) from the stack.
-6. Assert: Due to validation, (nt = nt').
-7. If storeop_? is not defined, then:
-  a. If (((i + ao.OFFSET) + ($size(nt') / 8)) > |$mem(z, x).BYTES|), then:
+6. If storeop_? is not defined, then:
+  a. Assert: Due to validation, (nt' = nt).
+  b. If (((i + ao.OFFSET) + ($size(nt) / 8)) > |$mem(z, x).BYTES|), then:
     1) Trap.
-  b. Let b* be $nbytes_(nt', c).
-  c. Perform $with_mem(z, x, (i + ao.OFFSET), ($size(nt') / 8), b*).
-8. Else:
-  a. Assert: Due to validation, nt' is addrtype.
-  b. Let ?(n) be storeop_?.
-  c. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, x).BYTES|), then:
+  c. Let b* be $nbytes_(nt, c).
+  d. Perform $with_mem(z, x, (i + ao.OFFSET), ($size(nt) / 8), b*).
+7. Else:
+  a. Let ?(n) be storeop_?.
+  b. Assert: Due to validation, nt is addrtype.
+  c. Assert: Due to validation, (nt' = nt).
+  d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, x).BYTES|), then:
     1) Trap.
-  d. Let b* be $ibytes_(n, $wrap__($size(nt'), n, c)).
-  e. Perform $with_mem(z, x, (i + ao.OFFSET), (n / 8), b*).
+  e. Let b* be $ibytes_(n, $wrap__($size(nt), n, c)).
+  f. Perform $with_mem(z, x, (i + ao.OFFSET), (n / 8), b*).
 
 Step/vstore V128 x ao
 1. Let z be the current state.
@@ -32369,10 +32382,10 @@ lcvtop__ lanetype' X M_1 lanetype X M_2 vcvtop__ c_1
 8. Return c*.
 
 vcvtop__ Lnn_1 X M Lnn_2 X M' vcvtop v_1
-1. If ((M = M') /\ ($halfop(Lnn_1 X M', Lnn_2 X M', vcvtop) is not defined /\ $zeroop(Lnn_1 X M', Lnn_2 X M', vcvtop) is not defined)), then:
-  a. Let c_1* be $lanes_(Lnn_1 X M', v_1).
-  b. Let c** be $setproduct_(`lane_(Lnn_2), $lcvtop__(Lnn_1 X M', Lnn_2 X M', vcvtop, c_1)*).
-  c. Let v be an element of $inv_lanes_(Lnn_2 X M', c*)*.
+1. If ((M' = M) /\ ($halfop(Lnn_1 X M, Lnn_2 X M, vcvtop) is not defined /\ $zeroop(Lnn_1 X M, Lnn_2 X M, vcvtop) is not defined)), then:
+  a. Let c_1* be $lanes_(Lnn_1 X M, v_1).
+  b. Let c** be $setproduct_(`lane_(Lnn_2), $lcvtop__(Lnn_1 X M, Lnn_2 X M, vcvtop, c_1)*).
+  c. Let v be an element of $inv_lanes_(Lnn_2 X M, c*)*.
   d. Return v.
 2. If $halfop(Lnn_1 X M, Lnn_2 X M', vcvtop) is defined, then:
   a. Let ?(half) be $halfop(Lnn_1 X M, Lnn_2 X M', vcvtop).
@@ -32494,14 +32507,16 @@ packfield_ storagetype val
 unpackfield_ storagetype sx'? fieldval
 1. If (storagetype is valtype /\ (fieldval is val /\ sx'? is not defined)), then:
   a. Return fieldval.
-2. If fieldval is not PACK, then:
+2. If not storagetype is packtype, then:
   a. Fail.
-3. Let (PACK packtype i) be fieldval.
-4. If sx'? is not defined, then:
+3. If fieldval is not PACK, then:
   a. Fail.
-5. Let ?(sx) be sx'?.
-6. If (storagetype = packtype), then:
-  a. Return (I32.CONST $extend__($psize(packtype), 32, sx, i)).
+4. Let (PACK packtype_0 i) be fieldval.
+5. If (packtype_0 =/= storagetype), then:
+  a. Fail.
+6. If sx'? is defined, then:
+  a. Let ?(sx) be sx'?.
+  b. Return (I32.CONST $extend__($psize(storagetype), 32, sx, i)).
 7. Fail.
 
 tagsxa externaddr'*
