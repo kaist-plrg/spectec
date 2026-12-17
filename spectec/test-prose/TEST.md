@@ -20617,9 +20617,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, :math:`{\mathit{resulttype}}_0 = \epsilon`.
 
-#. Let :math:`a` be the length of :math:`z{.}\mathsf{exns}`.
-
 #. Assert: Due to validation, there are at least :math:`n` values on the top of the stack.
+
+#. Let :math:`a` be the length of :math:`z{.}\mathsf{exns}`.
 
 #. Pop the values :math:`{{\mathit{val}}^{n}}` from the stack.
 
@@ -20854,9 +20854,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^{n}}` be :math:`{\mathit{list}}_0`.
 
-#. Let :math:`a` be the length of :math:`z{.}\mathsf{structs}`.
-
 #. Assert: Due to validation, there are at least :math:`n` values on the top of the stack.
+
+#. Let :math:`a` be the length of :math:`z{.}\mathsf{structs}`.
 
 #. Pop the values :math:`{{\mathit{val}}^{n}}` from the stack.
 
@@ -20912,9 +20912,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
 
-#. Let :math:`a` be the length of :math:`z{.}\mathsf{arrays}`.
-
 #. Assert: Due to validation, there are at least :math:`n` values on the top of the stack.
+
+#. Let :math:`a` be the length of :math:`z{.}\mathsf{arrays}`.
 
 #. Pop the values :math:`{{\mathit{val}}^{n}}` from the stack.
 
@@ -30262,8 +30262,8 @@ Step/throw x
 3. Assert: Due to validation, $Expand($as_deftype($tag(z, x).TYPE)) is some ->.
 4. Let (FUNC t^n -> resulttype_0) be $Expand($as_deftype($tag(z, x).TYPE)).
 5. Assert: Due to validation, (resulttype_0 = []).
-6. Let a be |$exninst(z)|.
-7. Assert: Due to validation, there are at least n values on the top of the stack.
+6. Assert: Due to validation, there are at least n values on the top of the stack.
+7. Let a be |$exninst(z)|.
 8. Pop the values val^n from the stack.
 9. Let exn be { TAG: $tagaddr(z)[x]; FIELDS: val^n }.
 10. Perform $add_exninst(z, [exn]).
@@ -30375,8 +30375,8 @@ Step/struct.new x
 2. Assert: Due to validation, $Expand($type(z, x)) is some STRUCT.
 3. Let (STRUCT list_0) be $Expand($type(z, x)).
 4. Let (mut? zt)^n be list_0.
-5. Let a be |$structinst(z)|.
-6. Assert: Due to validation, there are at least n values on the top of the stack.
+5. Assert: Due to validation, there are at least n values on the top of the stack.
+6. Let a be |$structinst(z)|.
 7. Pop the values val^n from the stack.
 8. Let si be { TYPE: $type(z, x); FIELDS: $packfield_(zt, val)^n }.
 9. Push the value (REF.STRUCT_ADDR a) to the stack.
@@ -30403,8 +30403,8 @@ Step/array.new_fixed x n
 2. Assert: Due to validation, $Expand($type(z, x)) is some ARRAY.
 3. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
 4. Let (mut? zt) be fieldtype_0.
-5. Let a be |$arrayinst(z)|.
-6. Assert: Due to validation, there are at least n values on the top of the stack.
+5. Assert: Due to validation, there are at least n values on the top of the stack.
+6. Let a be |$arrayinst(z)|.
 7. Pop the values val^n from the stack.
 8. Let ai be { TYPE: $type(z, x); FIELDS: $packfield_(zt, val)^n }.
 9. Push the value (REF.ARRAY_ADDR a) to the stack.

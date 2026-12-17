@@ -396,6 +396,85 @@ let rec infer_else instrs =
       | _ -> new_i :: il)
     instrs []
 
+(* Move an assignment to a variable down to its first use, into the only branch that uses it:
+   `Let a = e; If c1 {A}; If c2 {B(a)}`  ->  `If c1 {A}; If c2 {Let a = e; B(a)}`
+   Destructuring assignments are not moved, since they can fail, nor are reassignments of a
+   variable bound before. The instructions an assignment moves past must not change the
+   state or rebind the variables involved. *)
+let sink_assignment =
+  let open Free in
+  let rec sub_instrs i =
+    i :: (match i.it with
+    | IfI (_, il1, il2) -> List.concat_map sub_instrs (il1 @ il2)
+    | EitherI bs -> List.concat_map (fun (_, il) -> List.concat_map sub_instrs il) bs
+    | OtherwiseI il | EnterI (_, _, il) -> List.concat_map sub_instrs il
+    | _ -> [])
+  in
+  let reads_state e =
+    let found = ref false in
+    let walk_expr walker e =
+      (match e.it with
+      | GetCurStateE | GetCurContextE _ | ContextKindE _ | TopValueE _ | TopValuesE _ | ChooseE _ ->
+        found := true
+      | _ -> ());
+      Walk.base_unit_walker.walk_expr walker e
+    in
+    let walker = { Walk.base_unit_walker with walk_expr } in
+    walker.walk_expr walker e;
+    !found
+  in
+  let binds i =
+    match i.it with
+    | LetI (e, _) | ChooseI (e, _) | PopI e | PopAllI e -> free_expr e
+    | _ -> IdSet.empty
+  in
+  let can_pass vars i =
+    match i.it with
+    | IfI _ | AssertI _ ->
+      List.for_all (fun i' ->
+        (match i'.it with
+        | ReplaceI _ | PerformI _ | AppendI _ | EnterI _ | ExitI _ | ExecuteI _ | ExecuteSeqI _ -> false
+        | _ -> true)
+        && IdSet.is_empty (IdSet.inter (binds i') vars)
+      ) (sub_instrs i)
+    | _ -> false
+  in
+  let binds_all i = List.fold_left (fun s i' -> IdSet.union s (binds i')) IdSet.empty (sub_instrs i) in
+  (* `before`: variables bound by the instructions before `il` *)
+  let rec sink before il =
+    match il with
+    | ({ it = LetI ({ it = VarE x; _ } as lhs, rhs); _ } as l) :: i :: rest
+      when not (reads_state rhs) && not (IdSet.mem x before) ->
+      let bound = free_expr lhs in
+      let uses i = not (IdSet.is_empty (IdSet.inter bound (free_instr i))) in
+      let vars = IdSet.union bound (free_expr rhs) in
+      let keep () = l :: sink (IdSet.union before bound) (i :: rest) in
+      if not (uses i) && not (List.exists uses rest) then keep ()
+      else if not (uses i) && can_pass vars i then i :: sink (IdSet.union before (binds_all i)) (l :: rest)
+      else (
+        match i.it with
+        | IfI (c, il1, il2)
+          when IdSet.is_empty (IdSet.inter bound (free_expr c)) && not (List.exists uses rest) ->
+          let after = IdSet.union before (binds_all i) in
+          (match List.exists uses il1, List.exists uses il2 with
+          | true, false -> { i with it = IfI (c, sink before (l :: il1), il2) } :: sink after rest
+          | false, true -> { i with it = IfI (c, il1, sink before (l :: il2)) } :: sink after rest
+          | _ -> keep ())
+        | _ -> keep ()
+      )
+    | i :: rest ->
+      let i' =
+        match i.it with
+        | IfI (c, il1, il2) -> { i with it = IfI (c, sink before il1, sink before il2) }
+        | EitherI bs -> { i with it = EitherI (map_branches (sink before) bs) }
+        | OtherwiseI il -> { i with it = OtherwiseI (sink before il) }
+        | _ -> i
+      in
+      i' :: sink (IdSet.union before (binds_all i)) rest
+    | [] -> []
+  in
+  sink IdSet.empty
+
 let if_not_defined cond =
   let at = cond.at in
   match cond.it with
@@ -894,6 +973,7 @@ let rec enhance_readability instrs =
     |> remove_dead_pop_push
     |> unify_if
     |> unify_multi_if
+    |> sink_assignment
     |> infer_else
     |> List.concat_map remove_unnecessary_branch
     |> remove_nop []
