@@ -360,6 +360,14 @@ def $memlen_read(z, x) = [(RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CON
 def $memlen_read(z, x) = eps
   -- otherwise
 
+def $memlen_grow(state, memidx, nat) : action*
+def $memlen_grow(z, x, n) =
+    (RMW ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)) (CONST I32 $(|$mem(z, x).BYTES| + $($(n * $($(64 * $Ki)))))))
+    (WR SEQCST ((REGLEN $c_frame_mem_modules(z, x)) $(|$mem(z, x).BYTES|)) (BYTES (0x00)^$($(n * $($(64 * $Ki))))))
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+def $memlen_grow(z, x, n) = eps
+  -- otherwise
+
 def $time(event): timestamp
 def $time(ev) = ev.TIME
 
