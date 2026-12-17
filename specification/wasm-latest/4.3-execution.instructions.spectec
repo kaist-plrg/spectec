@@ -1037,110 +1037,83 @@ rule Step_read/atomic.load-pack-shared_val:
   -- if notears? = $tearing(inntype, $(n/8), $(i + ao.OFFSET))
   -- if $ibytes_(n, c) = b*
 
-rule Step/atomic.store-num-val-unshared:
-  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $($size(inntype)/8), b*);  eps
-  ---- ----
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if b* = $ibytes_($size(inntype), c)
-  -- if $((i + ao.OFFSET) \ $size(inntype)/8) = 0
-  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
-
-rule Step/atomic.store-num-oob-unshared:
+rule Step/atomic.store-num-unaligned:
   z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>  z; TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) =/= 0
 
-rule Step/atomic.store-num-oob-shared:
-  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>_(action*)
-  z; TRAP
+rule Step/atomic.store-num-unshared_oob:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>  z; TRAP
   ---- ----
-  -- otherwise
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    ) 
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + $size(inntype)/8) > |$mem(z, x).BYTES|
 
-rule Step/atomic.store-num-val-shared:
-  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>_(action*)
-  $with_mem(z, x, $(i + ao.OFFSET), $($size(inntype)/8), b*);  eps
+rule Step/atomic.store-num-unshared_val:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $($size(inntype)/8), b*);  eps
   ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (WR ord ((REGDATA a) ea) (BYTES b*) notears?))
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if b* = $ibytes_($size(inntype), c)
-  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
 
-rule Step/atomic.store-pack-val-unshared:
-  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
+rule Step/atomic.store-num-shared_oob:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>_(action)  z; TRAP
   ---- ----
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if b* = $ibytes_(n, $wrap__($size(inntype), n, c))
-  -- if $((i + ao.OFFSET) \ $size(inntype)/8) = 0
-  -- if $(i + ao.OFFSET + n/8) <= |$mem(z, x).BYTES|
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + $size(inntype)/8) > |$mem(z, x).BYTES|
 
-rule Step/atomic.store-pack-oob-unshared:
+rule Step/atomic.store-num-shared_val:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype x ao)  ~>_(action*)  $with_mem(z, x, $(i + ao.OFFSET), $($size(inntype)/8), b*);  eps
+  ---- ----
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (WR SEQCST ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*) notears?)
+  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
+  -- if b* = $ibytes_($size(inntype), c)
+  -- if notears? = $tearing(inntype, $($size(inntype)/8), $(i + ao.OFFSET))
+
+rule Step/atomic.store-pack-unaligned:
   z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>  z; TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $((i + ao.OFFSET) \ (n/8)) =/= 0
 
-rule Step/atomic.store-pack-oob-shared:
-  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>_(action*)
-  z; TRAP
+rule Step/atomic.store-pack-unshared_oob:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>  z; TRAP
   ---- ----
-  -- if action* = (
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $((i + ao.OFFSET) \ (n/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + n/8) > |$mem(z, x).BYTES|
 
-rule Step/atomic.store-pack-val-shared:
-  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>_(action*)
-  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
+rule Step/atomic.store-pack-unshared_val:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
   ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (WR ord ((REGDATA a) ea) (BYTES b*) notears?))  
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $((i + ao.OFFSET) \ (n/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if b* = $ibytes_(n, $wrap__($size(inntype), n, c))
+
+rule Step/atomic.store-pack-shared_oob:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>_(action)  z; TRAP
+  ---- ----
+  -- if $((i + ao.OFFSET) \ (n/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + n/8) > |$mem(z, x).BYTES|
+
+rule Step/atomic.store-pack-shared_val:
+  z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>_(action*)  $with_mem(z, x, $(i + ao.OFFSET), $(n/8), b*);  eps
+  ---- ----
+  -- if $((i + ao.OFFSET) \ (n/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (WR SEQCST ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*) notears?)
   -- if $(i + ao.OFFSET + n/8) <= |$mem(z, x).BYTES|
+  -- if b* = $ibytes_(n, $wrap__($size(inntype), n, c))
+  -- if notears? = $tearing(inntype, $(n/8), $(i + ao.OFFSET))
 
 rule Step/atomic.rmw-num-val-unshared:
   z; (CONST at i) (CONST inntype c) (ATOMIC.RMW inntype rmwop x ao) ~> 
