@@ -156,7 +156,8 @@ let rec count_instrs instrs =
   |> List.map
     (fun instr ->
       match instr.it with
-      | IfI (_, il1, il2) | EitherI (il1, il2) -> 10 + count_instrs il1 + count_instrs il2
+      | IfI (_, il1, il2) -> 10 + count_instrs il1 + count_instrs il2
+      | EitherI bs -> 10 + List.fold_left (fun n (_, il) -> n + count_instrs il) 0 bs
       | OtherwiseI il -> 1 + count_instrs il
       | TrapI | ReturnI _ -> 0
       | _ -> 1)
@@ -219,11 +220,10 @@ let rec insert_otherwise else_body instrs =
         let visit_if', il' = walk il in
         let visit_if = visit_if || visit_if' in
         (visit_if, otherwiseI il' ~at:at)
-      | EitherI (il1, il2) ->
-        let visit_if1, il1' = walk il1 in
-        let visit_if2, il2' = walk il2 in
-        let visit_if = visit_if || visit_if1 || visit_if2 in
-        (visit_if, eitherI (il1', il2') ~at:at)
+      | EitherI bs ->
+        let bs' = map_branches walk bs in
+        let visit_if = List.fold_left (fun v (_, (v', _)) -> v || v') visit_if bs' in
+        (visit_if, eitherI (map_branches snd bs') ~at:at)
       | _ -> (visit_if, inst))
     false instrs
 
@@ -322,7 +322,7 @@ let rec unify_if instrs =
         match i.it with
         | IfI (c, il1, il2) -> ifI (c, unify_if il1, unify_if il2) ~at:at
         | OtherwiseI il -> otherwiseI (unify_if il) ~at:at
-        | EitherI (il1, il2) -> eitherI (unify_if il1, unify_if il2) ~at:at
+        | EitherI bs -> eitherI (map_branches unify_if bs) ~at:at
         | _ -> i
       in
       match (new_i, il) with
@@ -365,7 +365,7 @@ let rec unify_multi_if instrs =
     match instr.it with
     | IfI (c, il1, il2) -> ifI (c, unify_multi_if il1, unify_multi_if il2) ~at
     | OtherwiseI il -> otherwiseI (unify_multi_if il) ~at
-    | EitherI (il1, il2) -> eitherI (unify_multi_if il1, unify_multi_if il2) ~at
+    | EitherI bs -> eitherI (map_branches unify_multi_if bs) ~at
     | _ -> instr
   ) instrs in
 
@@ -380,7 +380,7 @@ let rec infer_else instrs =
         match i.it with
         | IfI (c, il1, il2) -> ifI (c, infer_else il1, infer_else il2) ~at:at
         | OtherwiseI il -> otherwiseI (infer_else il) ~at:at
-        | EitherI (il1, il2) -> eitherI (infer_else il1, infer_else il2) ~at:at
+        | EitherI bs -> eitherI (map_branches infer_else bs) ~at:at
         | _ -> i
       in
       match (new_i, il) with
@@ -435,9 +435,10 @@ let unify_if_head instr =
   | IfI (c, il1, il2) ->
     let h, il1', il2' = unify_head il1 il2 in
     h @ [ ifI (c, insert_nop il1', insert_nop il2') ~at:at ]
-  | EitherI (il1, il2) ->
-    let h, il1', il2' = unify_head il1 il2 in
-    h @ [ eitherI (insert_nop il1', insert_nop il2') ~at:at ]
+  | EitherI (((_, il) :: _) as bs) ->
+    let h = List.fold_left (fun h (_, il') -> let h, _, _ = unify_head h il' in h) il bs in
+    let drop_h il = Lib.List.drop (List.length h) il |> insert_nop in
+    h @ [ eitherI (map_branches drop_h bs) ~at:at ]
   | _ -> [ instr ]
 
 (* If c then (If p then A) else (If p then B) --> If p then (If c then A else B) *)
@@ -474,25 +475,15 @@ let remove_unnecessary_branch =
         let new_il2 = List.concat_map (remove_unnecessary_branch' (neg c :: path_cond)) il2 in
         [ ifI (c, new_il1, new_il2) ~at:instr_at ]
     | OtherwiseI il -> [ otherwiseI (new_ il) ~at:instr_at ]
-    | EitherI (il1, il2) -> [ eitherI (new_ il1, new_ il2) ~at:instr_at ]
+    | EitherI bs ->
+      let new_branch (c, il) =
+        let path_cond' = Option.fold ~none:path_cond ~some:(fun c -> c :: path_cond) c in
+        (c, List.concat_map (remove_unnecessary_branch' path_cond') il)
+      in
+      [ eitherI (List.map new_branch bs) ~at:instr_at ]
     | _ -> [ instr ]
   in
   remove_unnecessary_branch' []
-
-let push_either =
-  let push_either' walker i =
-    let either_at = i.at in
-    let walk_instr = walker.walk_instr walker in
-    match i.it with
-    | EitherI (il1, il2) ->
-      (match Lib.List.split_last il1 with
-      | hds, { it = IfI (c, then_body, []); at = if_at; _ } ->
-        walk_instr (eitherI (hds @ [ ifI (c, then_body, il2) ~at:if_at ], il2) ~at:either_at)
-      | _ -> walk_instr i)
-    | _ -> walk_instr i
-  in
-  let walker = {Walk.base_walker with walk_instr = push_either'} in
-  walker.walk_instr walker
 
 let merge_three_branches i =
   let at1 = i.at in
@@ -521,10 +512,11 @@ let remove_dead_assignment il =
           let il1', bounds1 = remove_dead_assignment' il1 ([], bounds) in
           let il2', bounds2 = remove_dead_assignment' il2 ([], bounds) in
           ifI (e, il1', il2') ~at:at :: acc, bounds1 @ bounds2 @ free_expr e
-        | EitherI (il1, il2) ->
-          let il1', bounds1 = remove_dead_assignment' il1 ([], bounds) in
-          let il2', bounds2 = remove_dead_assignment' il2 ([], bounds) in
-          eitherI (il1', il2') ~at:at :: acc, bounds1 @ bounds2
+        | EitherI bs ->
+          let bs' = map_branches (fun il -> remove_dead_assignment' il ([], bounds)) bs in
+          let free_branch (c, (_, b)) = b @ Option.fold ~none:IdSet.empty ~some:free_expr c in
+          let bounds' = List.fold_left (fun acc br -> acc @ free_branch br) IdSet.empty bs' in
+          eitherI (map_branches fst bs') ~at:at :: acc, bounds'
         | EnterI (e1, e2, il) ->
           let il', bounds = remove_dead_assignment' il ([], bounds) in
           enterI (e1, e2, il') ~at:at :: acc, bounds @ free_expr e1 @ free_expr e2
@@ -653,7 +645,7 @@ let rec remove_nop acc il = match il with
     let at = i.at in
     match i.it with
     | IfI (c, il1, il2) -> ifI (c, new_ il1, new_ il2) ~at:at
-    | EitherI (il1, il2) -> eitherI (new_ il1, new_ il2) ~at:at
+    | EitherI bs -> eitherI (map_branches new_ bs) ~at:at
     | _ -> i in
   match acc with
   | { it = NopI; _ } :: acc' -> remove_nop (i' :: acc') il'
@@ -672,7 +664,7 @@ let rec remove_dead_pop_push il =
     match i.it with
     | IfI (c, il1, il2) -> ifI (c, remove_dead_pop_push il1, remove_dead_pop_push il2) ~at :: acc
     | OtherwiseI il -> otherwiseI (remove_dead_pop_push il) ~at :: acc
-    | EitherI (il1, il2) -> eitherI (remove_dead_pop_push il1, remove_dead_pop_push il2) ~at :: acc
+    | EitherI bs -> eitherI (map_branches remove_dead_pop_push bs) ~at :: acc
     | PopI e ->
       (match acc with
       | {it = PushI e'; _} :: tl when Al.Eq.eq_expr e e' && is_frame e -> tl
@@ -765,7 +757,7 @@ let infer_case_assert instrs =
       match i.it with
       | IfI (c, il1, il2) -> ifI (c, rewrite_il il1, rewrite_il il2) ~at:i.at
       | OtherwiseI il -> otherwiseI (rewrite_il il) ~at:i.at
-      | EitherI (il1, il2) -> eitherI (rewrite_il il1, rewrite_il il2) ~at:i.at
+      | EitherI bs -> eitherI (map_branches rewrite_il bs) ~at:i.at
       | _ -> i
     ) il in
     match Util.Lib.List.split_last_opt il' with
@@ -806,8 +798,8 @@ let rec merge_isdefined instrs =
     | OtherwiseI il ->
       let it = OtherwiseI (merge_isdefined il) in
       {i with it} :: acc
-    | EitherI (il1, il2) ->
-      let it = EitherI (merge_isdefined il1, merge_isdefined il2) in
+    | EitherI bs ->
+      let it = EitherI (map_branches merge_isdefined bs) in
       {i with it} :: acc
     | LetI (({it = IterE (e1', (Opt, [x1, _])); _}) as e1, ({it = IterE (_, (Opt, [_, _])); _} as e2)) ->
       (match split x1 acc with
@@ -1296,12 +1288,11 @@ let rec enforce_return' il =
       | new_il1, new_il2 -> ifI (c, new_il1, new_il2) ~at:at :: tl
       )
     | OtherwiseI il -> otherwiseI (enforce_return il) ~at:at :: tl
-    | EitherI (il1, il2) ->
-      (match enforce_return il1, enforce_return il2 with
-      | [], [] -> enforce_return' tl
-      | new_il, []
-      | [], new_il -> rev new_il @ tl
-      | new_il1, new_il2 -> eitherI (new_il1, new_il2) ~at:at :: tl
+    | EitherI bs ->
+      (match List.filter (fun (_, il) -> il <> []) (map_branches enforce_return bs) with
+      | [] -> enforce_return' tl
+      | [ (None, new_il) ] -> rev new_il @ tl
+      | new_bs -> eitherI new_bs ~at:at :: tl
       )
     | _ -> enforce_return' tl
 

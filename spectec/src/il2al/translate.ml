@@ -145,6 +145,10 @@ let has_branch = List.exists (fun i ->
   | OtherwiseI _ -> true
   | _ -> false
 )
+(* A block guarded by a single condition can only be chosen when it holds *)
+let to_branch = function
+  | [ { it = IfI (c, il, []); _ } ] -> (Some c, il)
+  | il -> (None, il)
 let is_winstr_prem = is_let_prem_with_rhs_type "inputT"
 
 let lhs_of_prem pr =
@@ -1161,7 +1165,9 @@ let rec translate_rgroup' (rule: rule_def) =
       let blocks = List.map translate_reduction subgroup in
       let instrs =
         match blocks with
-        | [b1; b2] when not (has_branch b1 || has_branch b2) -> [ eitherI (b1, b2) ] (* Either case *)
+        (* Two rules apply unconditionally, so the choice among the rules is nondeterministic *)
+        | _ when List.length (List.filter (fun b -> not (has_branch b)) blocks) >= 2 ->
+          [ eitherI (List.map to_branch blocks) ]
         | _ -> Transpile.merge_blocks blocks
       in
       k, inner_pop_instrs @ instrs

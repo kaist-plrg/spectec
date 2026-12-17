@@ -109,8 +109,9 @@ let rec eq_instr i1 i2 =
   match i1.it, i2.it with
   | IfI (e1, il11, il12), IfI (e2, il21, il22) ->
     eq_expr e1 e2 && eq_instrs il11 il21 && eq_instrs il12 il22
-  | EitherI (il11, il12), EitherI (il21, il22) ->
-    eq_instrs il11 il21 && eq_instrs il12 il22
+  | EitherI bs1, EitherI bs2 ->
+    let eq_branch (c1, il1) (c2, il2) = Option.equal eq_expr c1 c2 && eq_instrs il1 il2 in
+    List.length bs1 = List.length bs2 && List.for_all2 eq_branch bs1 bs2
   | EnterI (e11, e12, il1), EnterI (e21, e22, il2) ->
     eq_expr e11 e21 && eq_expr e12 e22 && eq_instrs il1 il2
   | AssertI e1, AssertI e2

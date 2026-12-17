@@ -648,10 +648,12 @@ let rec valid_instr (env: Env.t) (instr: instr) : Env.t =
     let _env1 = valid_instrs env il1 in
     let _env2 = valid_instrs env il2 in
     env
-  | EitherI (il1, il2) ->
+  | EitherI bs ->
     (* TODO: Merge env *)
-    let _env1 = valid_instrs env il1 in
-    let _env2 = valid_instrs env il2 in
+    List.iter (fun (c, il) ->
+      Option.iter (fun c -> valid_expr env c; check_bool source c.note) c;
+      ignore (valid_instrs env il)
+    ) bs;
     env
   | EnterI (expr1, expr2, il) ->
     valid_expr env expr1;

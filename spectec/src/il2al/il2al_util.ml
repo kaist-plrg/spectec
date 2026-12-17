@@ -257,8 +257,10 @@ let get_var_set_in_algo (algo: Al.Ast.algorithm) : Al.Free.IdSet.t =
 
   let rec get_vars_in_instr (instr: instr) : IdSet.t =
     match instr.it with
-    | IfI (_, il1, il2) | EitherI (il1, il2) ->
+    | IfI (_, il1, il2) ->
       get_vars_in_list get_vars_in_instr (il1 @ il2)
+    | EitherI bs ->
+      get_vars_in_list get_vars_in_instr (List.concat_map snd bs)
     | EnterI (_, _, il) ->
       get_vars_in_list get_vars_in_instr il
     | LetI (binding_expr, _) | PopI binding_expr | PopAllI binding_expr ->

@@ -1291,14 +1291,16 @@ let rec render_instr env algoname index depth instr =
   | Al.Ast.OtherwiseI il ->
     sprintf "%s Otherwise:%s" (render_order index depth)
       (render_instrs env algoname (depth + 1) il)
-  | Al.Ast.EitherI (il1, il2) ->
-    let either_index = render_order index depth in
-    let or_index = render_order index depth in
-    sprintf "%s Either:%s\n\n%s Or:%s"
-      either_index
-      (render_instrs env algoname (depth + 1) il1)
-      (repeat indent depth ^ or_index)
-      (render_instrs env algoname (depth + 1) il2)
+  | Al.Ast.EitherI bs ->
+    bs
+    |> List.mapi (fun i (c, il) ->
+      sprintf "%s%s %s%s:%s"
+        (if i = 0 then "" else repeat indent depth)
+        (render_order index depth)
+        (if i = 0 then "Either" else "Or")
+        (match c with Some c -> ", if " ^ render_expr env c | None -> "")
+        (render_instrs env algoname (depth + 1) il))
+    |> String.concat "\n\n"
   | Al.Ast.AssertI c ->
     (* HARDCODE: omit "Due to validation" for assertions from 9-module.spectec *)
     if String.ends_with ~suffix:"module.spectec" c.at.left.file then (

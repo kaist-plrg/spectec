@@ -18,7 +18,8 @@ let gen_nid () =
 let mk_instr at it = it $$ (at, gen_nid())
 
 let ifI ?(at = no) (c, il1, il2) = IfI (c, il1, il2) |> mk_instr at
-let eitherI ?(at = no) (il1, il2) = EitherI (il1, il2) |> mk_instr at
+let eitherI ?(at = no) branches = EitherI branches |> mk_instr at
+let map_branches f branches = List.map (fun (c, il) -> (c, f il)) branches
 let enterI ?(at = no) (e1, e2, il) = EnterI (e1, e2, il) |> mk_instr at
 let assertI ?(at = no) c = AssertI c |> mk_instr at
 let pushI ?(at = no) e = PushI e |> mk_instr at

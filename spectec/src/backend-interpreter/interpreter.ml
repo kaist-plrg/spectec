@@ -591,14 +591,18 @@ and step_instr (fname: string) (ctx: AlContext.t) (env: value Env.t) (instr: ins
       AlContext.add_instrs il1 ctx
     else
       AlContext.add_instrs il2 ctx
-  | EitherI (il1, il2) ->
-    (try
-      ctx |> AlContext.add_instrs il1 |> run
-    with
-    | Exception.Fail
-    | Exception.OutOfMemory ->
-      AlContext.add_instrs il2 ctx
-    )
+  | EitherI bs ->
+    (* Try the branches whose condition holds, in order *)
+    let rec try_branches = function
+      | [] -> raise Exception.Fail
+      | (Some c, _) :: bs when not (is_true (eval_expr env c)) -> try_branches bs
+      | [ (_, il) ] -> AlContext.add_instrs il ctx
+      | (_, il) :: bs ->
+        (try ctx |> AlContext.add_instrs il |> run with
+        | Exception.Fail
+        | Exception.OutOfMemory -> try_branches bs)
+    in
+    try_branches bs
   | AssertI e ->
     if is_true (eval_expr env e) then
       ctx

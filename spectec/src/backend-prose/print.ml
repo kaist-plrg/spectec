@@ -291,13 +291,16 @@ let rec string_of_instr' depth instr =
   | OtherwiseI il ->
     sprintf "%s Otherwise:%s" (make_index depth)
       (string_of_instrs' (depth + 1) il)
-  | EitherI (il1, il2) ->
-    let either_index = make_index depth in
-    let or_index = make_index depth in
-    sprintf "%s Either:%s\n%s Or:%s" either_index
-      (string_of_instrs' (depth + 1) il1)
-      (repeat indent depth ^ or_index)
-      (string_of_instrs' (depth + 1) il2)
+  | EitherI bs ->
+    bs
+    |> List.mapi (fun i (c, il) ->
+      sprintf "%s%s %s%s:%s"
+        (if i = 0 then "" else repeat indent depth)
+        (make_index depth)
+        (if i = 0 then "Either" else "Or")
+        (match c with Some c -> ", if " ^ string_of_expr c | None -> "")
+        (string_of_instrs' (depth + 1) il))
+    |> String.concat "\n"
   | AssertI e -> sprintf "%s Assert: Due to validation, %s." (make_index depth) (string_of_expr e)
   | PushI e ->
     sprintf "%s Push %s %s to the stack." (make_index depth)

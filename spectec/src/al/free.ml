@@ -104,7 +104,8 @@ let rec free_instr instr =
   match instr.it with
   | IfI (e, il1, il2) -> free_expr e @ free_list free_instr il1 @ free_list free_instr il2
   | OtherwiseI il -> free_list free_instr il
-  | EitherI (il1, il2) -> free_list free_instr il1 @ free_list free_instr il2
+  | EitherI bs ->
+    free_list (fun (c, il) -> free_opt free_expr c @ free_list free_instr il) bs
   | TrapI | FailI | NopI | ReturnI None | ExitI _ | YetI _ -> IdSet.empty
   | ThrowI e | PushI e | PopI e | PopAllI e | ReturnI (Some e)
   | ExecuteI e | ExecuteSeqI e | PerformActionI e ->

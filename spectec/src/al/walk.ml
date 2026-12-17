@@ -65,8 +65,10 @@ let walk_instr (walker: unit_walker) (instr: instr) : unit =
     walker.walk_expr walker e;
     List.iter (walker.walk_instr walker) il1; List.iter (walker.walk_instr walker) il2
   | OtherwiseI il -> List.iter (walker.walk_instr walker) il
-  | EitherI (il1, il2) ->
-    List.iter (walker.walk_instr walker) il1; List.iter (walker.walk_instr walker) il2
+  | EitherI bs ->
+    List.iter (fun (c, il) ->
+      Option.iter (walker.walk_expr walker) c; List.iter (walker.walk_instr walker) il
+    ) bs
   | EnterI (e1, e2, il) ->
     walker.walk_expr walker e1; walker.walk_expr walker e2;
     List.iter (walker.walk_instr walker) il
@@ -176,8 +178,8 @@ let walk_instr (walker: walker) (instr: instr) : instr list =
     | IfI (e, il1, il2) ->
       IfI (walk_expr e, List.concat_map walk_instr il1, List.concat_map walk_instr il2)
     | OtherwiseI il -> OtherwiseI (List.concat_map walk_instr il)
-    | EitherI (il1, il2) ->
-      EitherI (List.concat_map walk_instr il1, List.concat_map walk_instr il2)
+    | EitherI bs ->
+      EitherI (List.map (fun (c, il) -> (Option.map walk_expr c, List.concat_map walk_instr il)) bs)
     | EnterI (e1, e2, il) ->
       EnterI (walk_expr e1, walk_expr e2, List.concat_map walk_instr il)
     | AssertI e -> AssertI (walk_expr e)

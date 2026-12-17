@@ -279,13 +279,16 @@ let rec string_of_instr' depth instr =
   | OtherwiseI il ->
     sprintf " Otherwise:%s"
       (string_of_instrs' (depth + 1) il)
-  | EitherI (il1, il2) ->
-    sprintf " Either {%s\n%s }\n%s Or {%s\n %s}"
-      (string_of_instrs' (depth + 1) il1)
-      (repeat indent depth)
-      (repeat indent depth)
-      (string_of_instrs' (depth + 1) il2)
-      (repeat indent depth)
+  | EitherI bs ->
+    bs
+    |> List.mapi (fun i (c, il) ->
+      sprintf "%s %s%s {%s\n%s }"
+        (if i = 0 then "" else repeat indent depth)
+        (if i = 0 then "Either" else "Or")
+        (match c with Some c -> sprintf " if (%s)" (string_of_expr c) | None -> "")
+        (string_of_instrs' (depth + 1) il)
+        (repeat indent depth))
+    |> String.concat "\n"
   | AssertI e -> sprintf " Assert (%s)" (string_of_expr e)
   | PushI e ->
     sprintf " Push %s%s"
@@ -553,11 +556,13 @@ let rec structured_string_of_instr' depth instr =
     "OtherwiseI (\n"
     ^ structured_string_of_instrs' (depth + 1) b
     ^ repeat indent depth ^ ")"
-  | EitherI (il1, il2) ->
+  | EitherI bs ->
+    let string_of_branch (c, il) =
+      (match c with Some c -> repeat indent (depth + 1) ^ "If " ^ structured_string_of_expr c ^ "\n" | None -> "")
+      ^ structured_string_of_instrs' (depth + 1) il
+    in
     "EitherI (\n"
-    ^ structured_string_of_instrs' (depth + 1) il1
-    ^ repeat indent depth ^ "Or\n"
-    ^ structured_string_of_instrs' (depth + 1) il2
+    ^ String.concat (repeat indent depth ^ "Or\n") (List.map string_of_branch bs)
     ^ repeat indent depth ^ ")"
   | AssertI e -> "AssertI (" ^ structured_string_of_expr e ^ ")"
   | PushI e -> "PushI (" ^ structured_string_of_expr e ^ ")"

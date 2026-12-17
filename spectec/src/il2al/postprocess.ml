@@ -64,7 +64,7 @@ let rec merge_pop_assert' instrs =
     let it =
       match i.it with
       | IfI (e, il1, il2) -> IfI (e, merge_pop_assert' il1, merge_pop_assert' il2)
-      | EitherI (il1, il2) -> EitherI (merge_pop_assert' il1, merge_pop_assert' il2)
+      | EitherI bs -> EitherI (Al_util.map_branches merge_pop_assert' bs)
       | EnterI (e1, e2, il) -> EnterI (e1, e2, merge_pop_assert' il)
       | OtherwiseI (il) -> OtherwiseI (merge_pop_assert' il)
       | instr -> instr

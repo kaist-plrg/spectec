@@ -119,7 +119,7 @@ and iterexp = iter * (id * expr) list
 type instr = (instr', int) note_phrase
 and instr' =
   | IfI of expr * instr list * instr list (* `if` cond `then` instr* `else` instr* *)
-  | EitherI of instr list * instr list    (* `either` instr* `or` instr* *)
+  | EitherI of (expr option * instr list) list  (* `either` (`if` expr)? instr* `or` ... *)
   | EnterI of expr * expr * instr list    (* `enter` expr`:` expr `after` instr* *)
   | AssertI of expr                       (* `assert` cond *)
   | PushI of expr                         (* `push` expr *)
