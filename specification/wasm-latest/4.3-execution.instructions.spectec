@@ -852,105 +852,71 @@ rule Step/memory.grow-fail-shared:
 
 
 rule Step_read/memory.fill-oob:
-  z; (CONST at i) val (CONST at n) (MEMORY.FILL x)  ~>_(action*)
-  TRAP 
-  ---- ----
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE 
+  z; (CONST at i) val (CONST at n) (MEMORY.FILL x)  ~>_(action*)  TRAP
+  -- if action* = $memlen_read(z, x)
   -- if $(i + n) > |$mem(z, x).BYTES|
 
 rule Step_read/memory.fill-zero:
-  z; (CONST at i) val (CONST at n) (MEMORY.FILL x)  ~> eps
-  ---- ----
+  z; (CONST at i) val (CONST at n) (MEMORY.FILL x)  ~>_(action*)  eps
   -- otherwise
+  -- if action* = $memlen_read(z, x)
   -- if n = 0
-  -- if ($mem(z, x).TYPE = addrtype limits UNSHARED PAGE /\ |$mem(z, 0).BYTES| = |$mem(z, x).BYTES|)
 
 rule Step_read/memory.fill-succ:
   z; (CONST at i) val (CONST at n) (MEMORY.FILL x)  ~>_(action*)
-  (CONST at i) val (STORE I32 `8 x $memarg0)
-  (CONST at $(i+1)) val (CONST at $(n-1)) (MEMORY.FILL x)
-  ---- ----
+    (CONST at i) val (STORE I32 `8 x $memarg0)
+    (CONST at $(i+1)) val (CONST at $(n-1)) (MEMORY.FILL x)
   -- otherwise
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE 
+  -- if action* = $memlen_read(z, x)
+
 
 rule Step_read/memory.copy-oob:
-  z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>_(action*)
-  TRAP
+  z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>_(action*)  TRAP
   ---- ----
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x_1).BYTES|))
-    )  
-  -- if $mem(z, x_1).TYPE = addrtype limits SHARED PAGE 
+  -- if action* = $memlen_read(z, x_1) ++ $memlen_read(z, x_2)
   -- if $(i_1 + n) > |$mem(z, x_1).BYTES| \/ $(i_2 + n) > |$mem(z, x_2).BYTES|
 
 rule Step_read/memory.copy-zero:
-  z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>  eps
+  z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>_(action*)  eps
   -- otherwise
-  -- if ($mem(z, x_1).TYPE = addrtype limits UNSHARED PAGE /\ |$mem(z, 0).BYTES| = |$mem(z, x_1).BYTES|)
+  -- if action* = $memlen_read(z, x_1) ++ $memlen_read(z, x_2)
   -- if n = 0
 
 rule Step_read/memory.copy-le:
   z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>_(action*)
     (CONST at_1 i_1) (CONST at_2 i_2) (LOAD I32 (`8 _ U) x_2 $memarg0) (STORE I32 `8 x_1 $memarg0)
     (CONST at_1 $(i_1 + 1)) (CONST at_2 $(i_2 + 1)) (CONST at' $(n - 1)) (MEMORY.COPY x_1 x_2)
-  ---- ----
   -- otherwise
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x_1).BYTES|))
-    )  
-  -- if $mem(z, x_1).TYPE = addrtype limits SHARED PAGE 
+  -- if action* = $memlen_read(z, x_1) ++ $memlen_read(z, x_2)
   -- if i_1 <= i_2
 
 rule Step_read/memory.copy-gt:
-  z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>_(action*) 
+  z; (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' n) (MEMORY.COPY x_1 x_2)  ~>_(action*)
     (CONST at_1 $(i_1+n-1)) (CONST at_2 $(i_2+n-1)) (LOAD I32 (`8 _ U) x_2 $memarg0) (STORE I32 `8 x_1 $memarg0)
     (CONST at_1 i_1) (CONST at_2 i_2) (CONST at' $(n-1)) (MEMORY.COPY x_1 x_2)
-  ---- ----
   -- otherwise
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x_1).BYTES|))
-    )
-  -- if $mem(z, x_1).TYPE = addrtype limits SHARED PAGE 
+  -- if action* = $memlen_read(z, x_1) ++ $memlen_read(z, x_2)
 
 
 rule Step_read/memory.init-oob:
-  z; (CONST at i) (CONST I32 j) (CONST I32 n) (MEMORY.INIT x y)  ~>_(action*)
-  TRAP
+  z; (CONST at i) (CONST I32 j) (CONST I32 n) (MEMORY.INIT x y)  ~>_(action*)  TRAP
   ---- ----
-  -- otherwise
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if action* = $memlen_read(z, x)
   -- if $(i + n) > |$mem(z, x).BYTES| \/ $(j + n) > |$data(z, y).BYTES|
 
 rule Step_read/memory.init-zero:
-  z; (CONST at i) (CONST I32 j) (CONST I32 n) (MEMORY.INIT x y)  ~>_(action*)
-  eps
-  ---- ----
+  z; (CONST at i) (CONST I32 j) (CONST I32 n) (MEMORY.INIT x y)  ~>_(action*)  eps
   -- otherwise
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    ) 
-  -- if ($mem(z, x).TYPE = addrtype limits UNSHARED PAGE /\ |$mem(z, 0).BYTES| = |$mem(z, x).BYTES|)
+  -- if action* = $memlen_read(z, x)
   -- if n = 0
 
 rule Step_read/memory.init-succ:
   z; (CONST at i) (CONST I32 j) (CONST I32 n) (MEMORY.INIT x y)  ~>_(action*)
-  (CONST at i) (CONST I32 $data(z,y).BYTES[j]) (STORE I32 `8 x $memarg0)
-  (CONST at $(i+1)) (CONST I32 $(j+1)) (CONST I32 $(n-1)) (MEMORY.INIT x y)
-  ---- ----
-  -- otherwise 
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+    (CONST at i) (CONST I32 $data(z,y).BYTES[j]) (STORE I32 `8 x $memarg0)
+    (CONST at $(i+1)) (CONST I32 $(j+1)) (CONST I32 $(n-1)) (MEMORY.INIT x y)
+  -- otherwise
+  -- if action* = $memlen_read(z, x)
+
 
 rule Step/data.drop:
   z; (DATA.DROP x)  ~>  $with_data(z, x, eps);  eps
