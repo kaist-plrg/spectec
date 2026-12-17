@@ -503,233 +503,173 @@ rule Step_read/load-pack-shared_val:
   -- if notears? = $tearing(Inn, $(n/8), $(i + ao.OFFSET))
   -- if $ibytes_(n, c) = b*
 
-rule Step_read/vload-unshared_val:
-  z; (CONST at i) (VLOAD V128 x ao)  ~>  (VCONST V128 c)
-  ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if $vbytes_(V128, c) = $mem(z, x).BYTES[i + ao.OFFSET : $vsize(V128)/8]
-  -- if $(i + ao.OFFSET + $vsize(V128)/8 <= |$mem(z, x).BYTES|)
-
 rule Step_read/vload-unshared_oob:
   z; (CONST at i) (VLOAD V128 x ao)  ~>  TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + $vsize(V128)/8) > |$mem(z, x).BYTES|
+
+rule Step_read/vload-unshared_val:
+  z; (CONST at i) (VLOAD V128 x ao)  ~>  (VCONST V128 c)
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $vbytes_(V128, c) = $mem(z, x).BYTES[i + ao.OFFSET : $vsize(V128)/8]
 
 rule Step_read/vload-shared_oob:
-  z; (CONST at i) (VLOAD V128 x ao)  ~>_(action*)
-  TRAP
+  z; (CONST at i) (VLOAD V128 x ao)  ~>_(action)  TRAP
   ---- ----
-  -- if action* = (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = UNORD 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |$mem(z, x).BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + $vsize(V128)/8) > |$mem(z, x).BYTES|
 
 rule Step_read/vload-shared_val:
-  z; (CONST at i) (VLOAD V128 x ao)  ~>_(action*)
-  (VCONST V128 c)
+  z; (CONST at i) (VLOAD V128 x ao)  ~>_(action*)  (VCONST V128 c)
   ---- ----
-  -- if action* = (
-      (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-      (RD ord ((REGDATA a) ea) (BYTES bytes)))  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-  -- if $vbytes_(V128, c) = $mem(z, x).BYTES[i + ao.OFFSET : $vsize(V128)/8]
-  -- if $(i + ao.OFFSET + $vsize(V128)/8 <= |$mem(z, x).BYTES|)
-
-rule Step_read/vload-pack-unshared_val:
-  z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>  (VCONST V128 c)
-  ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- (if $ibytes_(M, j) = $mem(z, x).BYTES[i + ao.OFFSET + k * M/8 : M/8])^(k<K)
-  -- if c = $inv_lanes_(Jnn X K, $extend__(M, $jsizenn(Jnn), sx, j)^K)
-     /\ $jsizenn(Jnn) = $(M * 2)
-  -- if $(i + ao.OFFSET + M * K/8) <= |$mem(z, x).BYTES|
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
+  -- if $(i + ao.OFFSET + $vsize(V128)/8) <= |$mem(z, x).BYTES|
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : $vsize(V128)/8]
+  -- if $vbytes_(V128, c) = b*
 
 rule Step_read/vload-pack-unshared_oob:
   z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>  TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + M * K/8) > |$mem(z, x).BYTES|
 
-rule Step_read/vload-pack-shared_oob:
-  z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>_(action*)
-  TRAP
+rule Step_read/vload-pack-unshared_val:
+  z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>  (VCONST V128 c)
   ---- ----
-  -- if action* = (
-      RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-
-rule Step_read/vload-pack-shared_val:
-  z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>_(action*) 
-  (VCONST V128 c)
-  ---- ----
-  -- if action* = (
-      (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-      (RD ord ((REGDATA a) ea) (BYTES bytes) notears?)) 
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- (if $ibytes_(M, j) = $mem(z, x).BYTES[i + ao.OFFSET + k * M/8 : M/8])^(k<K)
   -- if c = $inv_lanes_(Jnn X K, $extend__(M, $jsizenn(Jnn), sx, j)^K)
      /\ $jsizenn(Jnn) = $(M * 2)
-  -- if $(i + ao.OFFSET + M * K/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload-splat-unshared_val:
-  z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>  (VCONST V128 c)
+rule Step_read/vload-pack-shared_oob:
+  z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>_(action)  TRAP
   ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if $ibytes_(N, j) = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
-  -- if N = $jsize(Jnn)  ;; TODO(3, rossberg): relate implicitly
-  -- if M = $(128/N)
-  -- if c = $inv_lanes_(Jnn X M, j^M)
-  -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + M * K/8) > |$mem(z, x).BYTES|
+
+rule Step_read/vload-pack-shared_val:
+  z; (CONST at i) (VLOAD V128 (SHAPE M X K _ sx) x ao)  ~>_(action*)  (VCONST V128 c)
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
+  -- if $(i + ao.OFFSET + M * K/8) <= |$mem(z, x).BYTES|
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : M * K/8]
+  -- (if $ibytes_(M, j) = b*[k * M/8 : M/8])^(k<K)
+  -- if c = $inv_lanes_(Jnn X K, $extend__(M, $jsizenn(Jnn), sx, j)^K)
+     /\ $jsizenn(Jnn) = $(M * 2)
 
 rule Step_read/vload-splat-unshared_oob:
   z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>  TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + N/8) > |$mem(z, x).BYTES|
 
-rule Step_read/vload-splat-shared_oob:
-  z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>_(action*)
-  TRAP
+rule Step_read/vload-splat-unshared_val:
+  z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>  (VCONST V128 c)
   ---- ----
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-
-rule Step_read/vload-splat-shared_val:
-  z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>_(action*)
-  (VCONST V128 c)
-  ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (RD ord ((REGDATA a) ea) (BYTES bytes)))  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if $ibytes_(N, j) = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
   -- if N = $jsize(Jnn)  ;; TODO(3, rossberg): relate implicitly
   -- if M = $(128/N)
   -- if c = $inv_lanes_(Jnn X M, j^M)
-  -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload-zero-unshared_val:
-  z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>  (VCONST V128 c)
+rule Step_read/vload-splat-shared_oob:
+  z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>_(action)  TRAP
   ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if $ibytes_(N, j) = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
-  -- if c = $extend__(N, 128, U, j)
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + N/8) > |$mem(z, x).BYTES|
+
+rule Step_read/vload-splat-shared_val:
+  z; (CONST at i) (VLOAD V128 (SPLAT N) x ao)  ~>_(action*)  (VCONST V128 c)
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
+  -- if $ibytes_(N, j) = b*
+  -- if N = $jsize(Jnn)  ;; TODO(3, rossberg): relate implicitly
+  -- if M = $(128/N)
+  -- if c = $inv_lanes_(Jnn X M, j^M)
 
 rule Step_read/vload-zero-unshared_oob:
   z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>  TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + N/8) > |$mem(z, x).BYTES|
 
-rule Step_read/vload-zero-shared_oob:
-  z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>_(action*)
-  TRAP
+rule Step_read/vload-zero-unshared_val:
+  z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>  (VCONST V128 c)
   ---- ----
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-
-rule Step_read/vload-zero-shared_val:
-  z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>_(action*)
-  (VCONST V128 c)
-  ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-      (RD ord ((REGDATA a) ea) (BYTES bytes)))  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if $ibytes_(N, j) = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
   -- if c = $extend__(N, 128, U, j)
-  -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
 
-rule Step_read/vload_lane-unshared_val:
-  z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>  (VCONST V128 c)
+rule Step_read/vload-zero-shared_oob:
+  z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>_(action)  TRAP
   ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if $ibytes_(N, k) = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
-  -- if N = $jsize(Jnn)  ;; TODO(2, rossberg): relate implicitly
-  -- if M = $($vsize(V128)/N)
-  -- if c = $inv_lanes_(Jnn X M, $lanes_(Jnn X M, c_1)[[j] = k])
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + N/8) > |$mem(z, x).BYTES|
+
+rule Step_read/vload-zero-shared_val:
+  z; (CONST at i) (VLOAD V128 (ZERO N) x ao)  ~>_(action*)  (VCONST V128 c)
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
+  -- if $ibytes_(N, j) = b*
+  -- if c = $extend__(N, 128, U, j)
 
 rule Step_read/vload_lane-unshared_oob:
   z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>  TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + N/8) > |$mem(z, x).BYTES|
 
-rule Step_read/vload_lane-shared_oob:
-  z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>_(action*)
-  TRAP
+rule Step_read/vload_lane-unshared_val:
+  z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>  (VCONST V128 c)
   ---- ----
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))
-    )  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-
-rule Step_read/vload_lane-shared_val:
-  z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>_(action*)
-  (VCONST V128 c)
-  ---- ----
-  -- if action* = (
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (RD ord ((REGDATA a) ea) (BYTES bytes)))  
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if $ibytes_(N, k) = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
   -- if N = $jsize(Jnn)  ;; TODO(2, rossberg): relate implicitly
   -- if M = $($vsize(V128)/N)
   -- if c = $inv_lanes_(Jnn X M, $lanes_(Jnn X M, c_1)[[j] = k])
+
+rule Step_read/vload_lane-shared_oob:
+  z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>_(action)  TRAP
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + N/8) > |$mem(z, x).BYTES|
+
+rule Step_read/vload_lane-shared_val:
+  z; (CONST at i) (VCONST V128 c_1) (VLOAD_LANE V128 N x ao j)  ~>_(action*)  (VCONST V128 c)
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
   -- if $(i + ao.OFFSET + N/8) <= |$mem(z, x).BYTES|
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : N/8]
+  -- if $ibytes_(N, k) = b*
+  -- if N = $jsize(Jnn)  ;; TODO(2, rossberg): relate implicitly
+  -- if M = $($vsize(V128)/N)
+  -- if c = $inv_lanes_(Jnn X M, $lanes_(Jnn X M, c_1)[[j] = k])
 
 rule Step/store-num-unshared_oob:
   z; (CONST at i) (CONST nt c) (STORE nt x ao)  ~>  z; TRAP
@@ -795,90 +735,67 @@ rule Step/store-pack-shared_val:
   -- if b* = $ibytes_(n, $wrap__($size(Inn), n, c))
   -- if notears? = $tearing(Inn, $(n/8), $(i + ao.OFFSET))
 
-rule Step/vstore-val-unshared:
-  z; (CONST at i) (VCONST V128 c) (VSTORE V128 x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $($vsize(V128)/8), b*);  eps
-  ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if b* = $vbytes_(V128, c)
-  -- if $(i + ao.OFFSET + $vsize(V128)/8) <= |$mem(z, x).BYTES|
-
-rule Step/vstore-oob-unshared:
+rule Step/vstore-unshared_oob:
   z; (CONST at i) (VCONST V128 c) (VSTORE V128 x ao)  ~>  z; TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + $vsize(V128)/8) > |$mem(z, x).BYTES|
 
-rule Step/vstore-val-shared:
-  z; (CONST at i) (VCONST V128 c) (VSTORE V128 x ao)  ~>_(action*)
-  $with_mem(z, x, $(i + ao.OFFSET), $($vsize(V128)/8), b*);  eps
+rule Step/vstore-unshared_val:
+  z; (CONST at i) (VCONST V128 c) (VSTORE V128 x ao)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $($vsize(V128)/8), b*);  eps
   ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (WR ord ((REGDATA a) ea) (BYTES b*) notears?))  
-  -- if  a = $c_frame_mem_modules(z, 0) 
-  -- if  ord = UNORD 
-  -- if  notears? = eps
-  -- if  storemem = $mem(z, x) 
-  -- if  ea = $(i + ao.OFFSET) 
-  -- if  nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if b* = $vbytes_(V128, c)
 
-rule Step/vstore_lane-val-unshared:
-  z; (CONST at i) (VCONST V128 c) (VSTORE_LANE V128 N x ao j)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $(N/8), b*);  eps
+rule Step/vstore-shared_oob:
+  z; (CONST at i) (VCONST V128 c) (VSTORE V128 x ao)  ~>_(action)  z; TRAP
   ---- ----
-  -- if (
-          ord = UNORD 
-        )
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if N = $jsize(Jnn)  ;; TODO(2, rossberg): relate implicitly
-  -- if M = $(128/N)
-  -- if b* = $ibytes_(N, $lanes_(Jnn X M, c)[j])
-  -- if $(i + ao.OFFSET + N) <= |$mem(z, x).BYTES|
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + $vsize(V128)/8) > |$mem(z, x).BYTES|
 
-rule Step/vstore_lane-oob-unshared:
+rule Step/vstore-shared_val:
+  z; (CONST at i) (VCONST V128 c) (VSTORE V128 x ao)  ~>_(action*)  $with_mem(z, x, $(i + ao.OFFSET), $($vsize(V128)/8), b*);  eps
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (WR UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
+  -- if $(i + ao.OFFSET + $vsize(V128)/8) <= |$mem(z, x).BYTES|
+  -- if b* = $vbytes_(V128, c)
+
+rule Step/vstore_lane-unshared_oob:
   z; (CONST at i) (VCONST V128 c) (VSTORE_LANE V128 N x ao j)  ~>  z; TRAP
   ---- ----
-  -- otherwise
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+  -- if $(i + ao.OFFSET + N) > |$mem(z, x).BYTES|
 
-rule Step/vstore_lane-oob-shared:
-  z; (CONST at i) (VCONST V128 c) (VSTORE_LANE V128 N x ao j)  ~>_(action*)
-  z; TRAP
+rule Step/vstore_lane-unshared_val:
+  z; (CONST at i) (VCONST V128 c) (VSTORE_LANE V128 N x ao j)  ~>  $with_mem(z, x, $(i + ao.OFFSET), $(N/8), b*);  eps
   ---- ----
-  -- otherwise
-  -- if action* = ( 
-    RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|)))  
-  -- if  a = $c_frame_mem_modules(z, 0) 
-  -- if  ord = UNORD 
-  -- if  notears? = eps
-  -- if  storemem = $mem(z, x) 
-  -- if  ea = $(i + ao.OFFSET) 
-  -- if  nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-
-rule Step/vstore_lane-val-shared:
-  z; (CONST at i) (VCONST V128 c) (VSTORE_LANE V128 N x ao j)  ~>_(action*)
-  $with_mem(z, x, $(i + ao.OFFSET), $(N/8), b*);  eps
-  ---- ----
-  -- if action* = ( 
-    (RD ord ((REGLEN a) 0) (CONST I32 $(|$mem(z, x).BYTES|))) 
-    (WR ord ((REGDATA a) ea) (BYTES b*)))  
-  -- if  a = $c_frame_mem_modules(z, 0) 
-  -- if  ord = UNORD 
-  -- if  notears? = eps
-  -- if  storemem = $mem(z, x) 
-  -- if  ea = $(i + ao.OFFSET) 
-  -- if  nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
   -- if N = $jsize(Jnn)  ;; TODO(2, rossberg): relate implicitly
   -- if M = $(128/N)
   -- if b* = $ibytes_(N, $lanes_(Jnn X M, c)[j])
-  -- if $(i + ao.OFFSET + N) <= |$mem(z, x).BYTES|
 
+rule Step/vstore_lane-shared_oob:
+  z; (CONST at i) (VCONST V128 c) (VSTORE_LANE V128 N x ao j)  ~>_(action)  z; TRAP
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+  -- if $(i + ao.OFFSET + N) > |$mem(z, x).BYTES|
+
+rule Step/vstore_lane-shared_val:
+  z; (CONST at i) (VCONST V128 c) (VSTORE_LANE V128 N x ao j)  ~>_(action*)  $with_mem(z, x, $(i + ao.OFFSET), $(N/8), b*);  eps
+  ---- ----
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (WR UNORD ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
+  -- if $(i + ao.OFFSET + N) <= |$mem(z, x).BYTES|
+  -- if N = $jsize(Jnn)  ;; TODO(2, rossberg): relate implicitly
+  -- if M = $(128/N)
+  -- if b* = $ibytes_(N, $lanes_(Jnn X M, c)[j])
 
 rule Step_read/memory.size-unshared:
   z; (MEMORY.SIZE x)  ~>  (CONST at n)
