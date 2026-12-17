@@ -192,7 +192,7 @@ and select_assign prems acc env fb =
           union env { empty with varid = Set.singleton x }
         ) env
       in
-      select_tight non_assigns (acc @ assigns') new_env fb
+      select_pops non_assigns (acc @ assigns') new_env fb
 
 let select_target_col rows cols =
   let count col = list_count (fun (_, _, coverings) -> List.exists ((=) col) coverings) rows in
