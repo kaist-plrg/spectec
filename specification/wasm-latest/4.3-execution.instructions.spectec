@@ -1323,45 +1323,49 @@ rule Step/memory.atomic.notify-shared:
   -- if $(i + ao.OFFSET + $size(I32)/8) <= |$mem(z, x).BYTES|
   -- if j <= count
 
-rule Step/memory.atomic.wait-unshared:
-  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao) ~> z; TRAP
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits UNSHARED PAGE
-  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
-
-rule Step/memory.atomic.wait-shared:
-  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao) 
-  ~>_(action*) z; WAIT' ((REGDATA a) ea) timeout
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
-
-rule Step/memory.atomic.wait-fail-shared:
-  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao) ~>_(action*) z; (CONST I32 1)
-  -- if a = $c_frame_mem_modules(z, 0) 
-  -- if ord = SEQCST 
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET) 
-  -- if storemem = $mem(z, x) 
-  -- if ea = $(i + ao.OFFSET) 
-  -- if nlen = |storemem.BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
-  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
-
-rule Step/memory.atomic.wait-oob-shared:
-  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao) ~>_(action*) z; TRAP
+rule Step/memory.atomic.wait-unaligned:
+  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao)  ~>  z; TRAP
   ---- ----
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) =/= 0
+
+rule Step/memory.atomic.wait-unshared_trap:
+  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao)  ~>  z; TRAP
+  ---- ----
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = UNSHARED
+
+rule Step/memory.atomic.wait-shared_oob:
+  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao)  ~>_(action)  z; TRAP
+  ---- ----
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
   -- if $(i + ao.OFFSET + $size(inntype)/8) > |$mem(z, x).BYTES|
-  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
+
+rule Step/memory.atomic.wait-shared_eq:
+  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao)  ~>_(action*)  z; (WAIT' ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) $signed_(64, timeout))
+  ---- ----
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD SEQCST ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
+      (WAIT ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) $signed_(64, timeout))
+  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : $size(inntype)/8]
+  -- if $ibytes_($size(inntype), expected) = b*
+
+rule Step/memory.atomic.wait-shared_ne:
+  z; (CONST at i) (CONST inntype expected) (CONST I64 timeout) (MEMORY.ATOMIC.WAIT inntype x ao)  ~>_(action*)  z; (CONST I32 1)
+  ---- ----
+  -- if $((i + ao.OFFSET) \ ($size(inntype)/8)) = 0
+  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if action* =
+      (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))
+      (RD SEQCST ((REGDATA $c_frame_mem_modules(z, x)) $(i + ao.OFFSET)) (BYTES b*))
+  -- if $(i + ao.OFFSET + $size(inntype)/8) <= |$mem(z, x).BYTES|
+  -- if b* = $mem(z, x).BYTES[i + ao.OFFSET : $size(inntype)/8]
+  -- if $ibytes_($size(inntype), expected) =/= b*
 
 rule Step/atomic.fence:
   z; (ATOMIC.FENCE) ~> z; eps
