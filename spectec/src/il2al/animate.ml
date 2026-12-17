@@ -335,11 +335,43 @@ let build_matrix prems known_vars =
   rows, cols
 
 
+let undefinable_vars rows prems known_vars =
+  let all_vars = prems |> List.map (free_prem false) |> List.fold_left union empty in
+  let unknown_vars = (diff all_vars known_vars).varid |> Set.elements in
+  let definable = List.concat_map (fun (_, _, coverings) -> coverings) rows in
+  List.filteri (fun k _ -> not (List.mem (List.length prems + k) definable)) unknown_vars
+
+(* A variable that no premise defines but the label of the step exposes is chosen by the
+   step, e.g. `j` in `~>_(NOTIFY loc j count) ... -- if j <= count`. The choice is marked by
+   `LetPr (j, choice)`, followed by the premises that constrain `j`. *)
+let choice_id = "choice"
+
+let is_choice prem =
+  match prem.it with
+  | LetPr (_, {it = VarE id; _}, _) -> id.it = choice_id
+  | _ -> false
+
+let choice_prem label x =
+  let var = ref None in
+  let module Arg = struct
+    include Il.Iter.Skip
+    let visit_exp e =
+      match e.it with
+      | VarE id when id.it = x && !var = None -> var := Some e
+      | _ -> ()
+  end in
+  let module Acc = Il.Iter.Make(Arg) in
+  Acc.exp label;
+  let e = Option.get !var in
+  LetPr (e, VarE (choice_id $ e.at) $$ e.at % e.note, [x]) $ e.at
+
+
 (* Animate the list of premises *)
 
-let animate_prems known_vars prems =
+let is_other = function {it = ElsePr; _} -> true | _ -> false
+
+let animate_prems' known_vars prems =
   (* Set --otherwise prem to be the first prem (if any) *)
-  let is_other = function {it = ElsePr; _} -> true | _ -> false in
   let (other, non_other) = List.partition is_other prems in
   let rows, cols = build_matrix non_other known_vars in
 
@@ -367,11 +399,7 @@ let animate_prems known_vars prems =
   (* Knuth failed, and the best attempt is used instead. Warn if it is because
      some variables cannot be defined by any premise *)
   if k_fail then (
-    let all_vars = non_other |> List.map (free_prem false) |> List.fold_left union empty in
-    let unknown_vars = (diff all_vars known_vars).varid |> Set.elements in
-    let len_prem = List.length non_other in
-    let definable = List.concat_map (fun (_, _, coverings) -> coverings) rows in
-    let undefinable = List.filteri (fun k _ -> not (List.mem (len_prem + k) definable)) unknown_vars in
+    let undefinable = undefinable_vars rows non_other known_vars in
     if undefinable <> [] then
       Error.print_warn (over_region (List.map at prems))
         ("prose translation: no premise defines " ^ String.concat ", " undefinable
@@ -389,13 +417,29 @@ let animate_prems known_vars prems =
       snd !best'
   | Some prems -> prems
 
+let animate_prems ?label known_vars prems =
+  let prems = List.filter (not_ is_choice) prems in
+  let exposed = Option.fold ~none:empty ~some:(free_exp false) label in
+  let non_other = List.filter (not_ is_other) prems in
+  let rows, _ = build_matrix non_other known_vars in
+  let chosen =
+    undefinable_vars rows non_other known_vars
+    |> List.filter (fun x -> Set.mem x exposed.varid)
+  in
+  if chosen = [] then animate_prems' known_vars prems else
+  let uses_chosen prem = List.exists (fun x -> Set.mem x (free_prem false prem).varid) chosen in
+  let constraints, rest = List.partition uses_chosen prems in
+  animate_prems' known_vars rest
+  @ List.map (choice_prem (Option.get label)) chosen
+  @ constraints
+
 (* Animate rule *)
 let animate_rule r = match r.it with
   | RuleD(id, _ , _, _, _) when id.it = "pure" || id.it = "read" -> r (* TODO: remove this line *)
   | RuleD(id, binds, mixop, args, prems) -> (
     match Il2al_util.split_reduction mixop args with
-    | Some _ ->
-      let new_prems = animate_prems {empty with varid = Set.of_list Encode.input_vars} prems in
+    | Some (_, label, _) ->
+      let new_prems = animate_prems ?label {empty with varid = Set.of_list Encode.input_vars} prems in
       RuleD(id, binds, mixop, args, new_prems) $ r.at
     | None -> r
   )

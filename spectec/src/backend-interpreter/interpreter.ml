@@ -658,6 +658,7 @@ and step_instr (fname: string) (ctx: AlContext.t) (env: value Env.t) (instr: ins
     ctx
   (* The interpreter is sequential: actions only matter to the relaxed memory model *)
   | PerformActionI _ -> ctx
+  | ChooseI (e, _) -> fail_expr e "cannot be chosen nondeterministically"
   | TrapI -> raise Exception.Trap
   | ThrowI _ -> raise Exception.Throw
   | FailI -> raise Exception.Fail

@@ -126,6 +126,7 @@ and instr' =
   | PopI of expr                          (* `pop` expr *)
   | PopAllI of expr                       (* `popall` expr *)
   | LetI of expr * expr                   (* `let` expr `=` expr *)
+  | ChooseI of expr * expr                (* `choose` expr `such that` cond *)
   | TrapI                                 (* `trap` *)
   | FailI                                 (* `fail` *)
   | ThrowI of expr                        (* `throw` *)

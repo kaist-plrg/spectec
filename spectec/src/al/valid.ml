@@ -686,6 +686,11 @@ let rec valid_instr (env: Env.t) (instr: instr) : Env.t =
     valid_expr env expr2;
     check_match source expr1.note expr2.note;
     new_env
+  | ChooseI (expr1, expr2) ->
+    valid_expr env expr1;
+    valid_expr env expr2;
+    check_bool source expr2.note;
+    env
   | TrapI | FailI | NopI | ReturnI None | ExitI _ -> env
   | ThrowI expr ->
     if not (sub_typ (get_base_typ expr.note) (varT "val")) then

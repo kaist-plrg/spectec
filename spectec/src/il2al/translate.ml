@@ -1001,8 +1001,25 @@ and translate_prem prem =
 
 
 (* `premise list` -> `instr list` (return instructions) -> `instr list` *)
-let translate_prems =
-  List.fold_right (fun prem il -> translate_prem prem |> insert_instrs il)
+let rec translate_prems prems il =
+  match prems with
+  | [] -> il
+  (* `j <- choice; -- if c1; -- if c2`  ->  `Choose j such that c1 /\ c2` (see Animate) *)
+  | ({ it = Il.LetPr (x, _, _); _ } as prem) :: prems' when Animate.is_choice prem ->
+    let rec split_conds = function
+      | { it = Il.IfPr e; _ } :: ps when Il.Free.(inter (free_exp e) (free_exp x) <> empty) ->
+        let es, ps' = split_conds ps in
+        e :: es, ps'
+      | ps -> [], ps
+    in
+    let conds, prems'' = split_conds prems' in
+    let cond =
+      match List.map translate_exp conds with
+      | [] -> boolE true ~note:boolT
+      | c :: cs -> List.fold_left (fun c1 c2 -> binE (`AndOp, c1, c2) ~note:boolT) c cs
+    in
+    chooseI (translate_exp x, cond) ~at:prem.at :: translate_prems prems'' il
+  | prem :: prems' -> translate_prem prem |> insert_instrs (translate_prems prems' il)
 
 (* s; f; e -> `expr * expr * instr list * expr list` *)
 let get_config_return_instrs name idset exp at =

@@ -302,6 +302,9 @@ let rec string_of_instr' depth instr =
   | LetI (e1, e2) ->
     sprintf " Let %s = %s" (string_of_expr e1)
       (string_of_expr e2)
+  | ChooseI (e1, e2) ->
+    sprintf " Choose %s such that %s" (string_of_expr e1)
+      (string_of_expr e2)
   | TrapI -> sprintf " Trap"
   | FailI -> sprintf " Fail"
   | ThrowI e -> sprintf " Throw %s" (string_of_expr e)
@@ -568,6 +571,8 @@ let rec structured_string_of_instr' depth instr =
   | PushI e -> "PushI (" ^ structured_string_of_expr e ^ ")"
   | PopI e -> "PopI (" ^ structured_string_of_expr e ^ ")"
   | PopAllI e -> "PopAllI (" ^ structured_string_of_expr e ^ ")"
+  | ChooseI (e1, e2) ->
+    "ChooseI (" ^ structured_string_of_expr e1 ^ ", " ^ structured_string_of_expr e2 ^ ")"
   | LetI (e1, e2) ->
     "LetI ("
     ^ structured_string_of_expr e1

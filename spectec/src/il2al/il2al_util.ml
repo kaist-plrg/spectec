@@ -263,7 +263,7 @@ let get_var_set_in_algo (algo: Al.Ast.algorithm) : Al.Free.IdSet.t =
       get_vars_in_list get_vars_in_instr (List.concat_map snd bs)
     | EnterI (_, _, il) ->
       get_vars_in_list get_vars_in_instr il
-    | LetI (binding_expr, _) | PopI binding_expr | PopAllI binding_expr ->
+    | LetI (binding_expr, _) | ChooseI (binding_expr, _) | PopI binding_expr | PopAllI binding_expr ->
       get_vars_in_expr binding_expr
     | _ -> IdSet.empty
   in

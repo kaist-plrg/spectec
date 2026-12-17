@@ -381,7 +381,7 @@ and reduce_instrs s : instr list -> expr option = function
       | _ -> None
       )
     (* Can have side effect *)
-    | EitherI _ | PerformI _ | ReplaceI _ | AppendI _ -> None
+    | EitherI _ | ChooseI _ | PerformI _ | ReplaceI _ | AppendI _ -> None
     (* Invalid instruction in FuncA *)
     | EnterI _  | PushI _ | PopI _ | PopAllI _ | TrapI | FailI | ThrowI _
     | ExecuteI _ | ExecuteSeqI _ | PerformActionI _ | ExitI _ | ForEachI _ | OtherwiseI _ | YetI _ -> assert (false)

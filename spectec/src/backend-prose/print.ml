@@ -314,6 +314,9 @@ let rec string_of_instr' depth instr =
   | LetI (e1, e2) ->
     sprintf "%s Let %s be %s." (make_index depth) (string_of_expr e1)
       (string_of_expr e2)
+  | ChooseI (e1, e2) ->
+    sprintf "%s Let %s be a value such that %s." (make_index depth) (string_of_expr e1)
+      (string_of_expr e2)
   | TrapI -> sprintf "%s Trap." (make_index depth)
   | FailI -> sprintf "%s Fail." (make_index depth)
   | ThrowI e ->

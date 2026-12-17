@@ -377,7 +377,9 @@ let unify_rule_clauses env pred input_vars (clauses: rule_clause list) =
   let encss = List.map (extract_encs pred) premss in
   let unifiable_encss = filter_unifiable encss in
   let new_premss = List.fold_left (unify_enc env) (lift premss) unifiable_encss |> unlift in
-  let animated_premss = List.map (Animate.animate_prems {empty with varid = Set.of_list (input_vars @ Encode.input_vars)}) new_premss in
+  let known_vars = {empty with varid = Set.of_list (input_vars @ Encode.input_vars)} in
+  let animate (_, _, label, _, _) prems = Animate.animate_prems ?label known_vars prems in
+  let animated_premss = List.map2 animate clauses new_premss in
 
   List.map2 replace_prems clauses animated_premss
 
