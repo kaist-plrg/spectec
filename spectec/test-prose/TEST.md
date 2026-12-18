@@ -17749,17 +17749,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
          a) Let :math:`(\mathsf{catch}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
 
-         #) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
-
-         #) If :math:`x < {|z{.}\mathsf{module}{.}\mathsf{tags}|}` and :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} = z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
-
-            1. Pop the :math:`\mathsf{handler}` from the stack.
-
-            #. Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
-
-            #. Execute the instruction :math:`(\mathsf{br}~l)`.
-
-         #) Else:
+         #) If :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
 
             1. Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
@@ -17773,11 +17763,19 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
             #. Execute the instruction :math:`\mathsf{throw\_ref}`.
 
+         #) Else:
+
+            1. Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
+
+            #. Pop the :math:`\mathsf{handler}` from the stack.
+
+            #. Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
+
+            #. Execute the instruction :math:`(\mathsf{br}~l)`.
+
       #) Else if :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_ref}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
 
          a) Let :math:`(\mathsf{catch\_ref}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
-
-         #) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
 
          #) If :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
 
@@ -17795,7 +17793,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
          #) Else:
 
-            1. Pop the :math:`\mathsf{handler}` from the stack.
+            1. Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
+
+            #. Pop the :math:`\mathsf{handler}` from the stack.
 
             #. Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
 
@@ -26209,8 +26209,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Let :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\ast}~{{\mathit{tag}}^\ast}~{{\mathit{global}}^\ast}~{{\mathit{mem}}^\ast}~{{\mathit{table}}^\ast}~{{\mathit{func}}^\ast}~{{\mathit{data}}^\ast}~{{\mathit{elem}}^\ast}~{{\mathit{start}}^?}~{{\mathit{export}}^\ast})` be the destructuring of :math:`{\mathit{module}}`.
 
-#. Let :math:`{{\mathit{aa}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{tags}}({{\mathit{externaddr}}^\ast})`.
-
 #. Let :math:`{{\mathit{ga}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{globals}}({{\mathit{externaddr}}^\ast})`.
 
 #. Let :math:`{{\mathit{ma}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{mems}}({{\mathit{externaddr}}^\ast})`.
@@ -26274,6 +26272,8 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
    a. Let :math:`(\mathsf{data}~{{\mathit{byte}}^\ast}~{\mathit{datamode}})` be the destructuring of :math:`{\mathit{data}}`.
 
    #. Append :math:`{{\mathit{byte}}^\ast}` to :math:`{{{\mathit{byte}}^\ast}^\ast}`.
+
+#. Let :math:`{{\mathit{aa}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{tags}}({{\mathit{externaddr}}^\ast})`.
 
 #. Let :math:`{{\mathit{elemtype}}^\ast}` be the reference type sequence :math:`\epsilon`.
 
@@ -28905,31 +28905,31 @@ Step_read/throw_ref-handler-*
   b. If (a < |$exninst(z)|), then:
     1) If catch_0 is some CATCH, then:
       a) Let (CATCH x l) be catch_0.
-      b) Let val* be $exninst(z)[a].FIELDS.
-      c) If ((x < |$tagaddr(z)|) /\ ($exninst(z)[a].TAG = $tagaddr(z)[x])), then:
-        1. Pop the handler (HANDLER_ _ { _ }) from the stack.
-        2. Push the values val* to the stack.
-        3. Execute the instruction (BR l).
-      d) Else:
+      b) If ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
         1. Let [catch] :: catch'* be catch''*.
         2. Pop the handler (HANDLER_ _ { _ }) from the stack.
         3. Push the handler (HANDLER_ n { catch'* }) to the stack.
         4. Push the value (REF.EXN_ADDR a) to the stack.
         5. Execute the instruction THROW_REF.
+      c) Else:
+        1. Let val* be $exninst(z)[a].FIELDS.
+        2. Pop the handler (HANDLER_ _ { _ }) from the stack.
+        3. Push the values val* to the stack.
+        4. Execute the instruction (BR l).
     2) Else if catch_0 is some CATCH_REF, then:
       a) Let (CATCH_REF x l) be catch_0.
-      b) Let val* be $exninst(z)[a].FIELDS.
-      c) If ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
+      b) If ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
         1. Let [catch] :: catch'* be catch''*.
         2. Pop the handler (HANDLER_ _ { _ }) from the stack.
         3. Push the handler (HANDLER_ n { catch'* }) to the stack.
         4. Push the value (REF.EXN_ADDR a) to the stack.
         5. Execute the instruction THROW_REF.
-      d) Else:
-        1. Pop the handler (HANDLER_ _ { _ }) from the stack.
-        2. Push the values val* to the stack.
-        3. Push the value (REF.EXN_ADDR a) to the stack.
-        4. Execute the instruction (BR l).
+      c) Else:
+        1. Let val* be $exninst(z)[a].FIELDS.
+        2. Pop the handler (HANDLER_ _ { _ }) from the stack.
+        3. Push the values val* to the stack.
+        4. Push the value (REF.EXN_ADDR a) to the stack.
+        5. Execute the instruction (BR l).
     3) Else if catch_0 is some CATCH_ALL, then:
       a) Let (CATCH_ALL l) be catch_0.
       b) Pop the handler (HANDLER_ _ { _ }) from the stack.
@@ -32880,39 +32880,39 @@ allocexports moduleinst export*
 
 allocmodule s module externaddr* val_G* ref_T* ref_E**
 1. Let (MODULE type* import* tag* global* mem* table* func* data* elem* start? export*) be module.
-2. Let aa_I* be $tagsxa(externaddr*).
-3. Let ga_I* be $globalsxa(externaddr*).
-4. Let ma_I* be $memsxa(externaddr*).
-5. Let ta_I* be $tablesxa(externaddr*).
-6. Let fa_I* be $funcsxa(externaddr*).
-7. Let tagtype* be [].
-8. For each tag in tag*, do:
+2. Let ga_I* be $globalsxa(externaddr*).
+3. Let ma_I* be $memsxa(externaddr*).
+4. Let ta_I* be $tablesxa(externaddr*).
+5. Let fa_I* be $funcsxa(externaddr*).
+6. Let tagtype* be [].
+7. For each tag in tag*, do:
   a. Let (TAG tagtype) be tag.
   b. Append tagtype to the tagtype*.
-9. Let globaltype* be [].
-10. For each global in global*, do:
+8. Let globaltype* be [].
+9. For each global in global*, do:
   a. Let (GLOBAL globaltype expr_G) be global.
   b. Append globaltype to the globaltype*.
-11. Let memtype* be [].
-12. For each mem in mem*, do:
+10. Let memtype* be [].
+11. For each mem in mem*, do:
   a. Let (MEMORY memtype) be mem.
   b. Append memtype to the memtype*.
-13. Let tabletype* be [].
-14. For each table in table*, do:
+12. Let tabletype* be [].
+13. For each table in table*, do:
   a. Let (TABLE tabletype expr_T) be table.
   b. Append tabletype to the tabletype*.
-15. Let expr_F* be [].
-16. Let local** be [].
-17. Let x* be [].
-18. For each func in func*, do:
+14. Let expr_F* be [].
+15. Let local** be [].
+16. Let x* be [].
+17. For each func in func*, do:
   a. Let (FUNC x local* expr_F) be func.
   b. Append expr_F to the expr_F*.
   c. Append local* to the local**.
   d. Append x to the x*.
-19. Let byte** be [].
-20. For each data in data*, do:
+18. Let byte** be [].
+19. For each data in data*, do:
   a. Let (DATA byte* datamode) be data.
   b. Append byte* to the byte**.
+20. Let aa_I* be $tagsxa(externaddr*).
 21. Let elemtype* be [].
 22. For each elem in elem*, do:
   a. Let (ELEM elemtype expr_E* elemmode) be elem.

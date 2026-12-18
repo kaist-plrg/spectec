@@ -396,11 +396,13 @@ let rec infer_else instrs =
       | _ -> new_i :: il)
     instrs []
 
-(* Move an assignment to a variable down to its first use, into the only branch that uses it:
+(* Move an assignment to a variable (or a list variable) down to its first use, past other
+   assignments and conditions, and into the only branch that uses it:
    `Let a = e; If c1 {A}; If c2 {B(a)}`  ->  `If c1 {A}; If c2 {Let a = e; B(a)}`
    Destructuring assignments are not moved, since they can fail, nor are reassignments of a
    variable bound before. The instructions an assignment moves past must not change the
-   state or rebind the variables involved. *)
+   state or rebind the variables involved. It moves only into a branch or past a condition:
+   moving past assignments alone would let two of them swap forever. *)
 let sink_assignment =
   let open Free in
   let rec sub_instrs i =
@@ -430,7 +432,7 @@ let sink_assignment =
   in
   let can_pass vars i =
     match i.it with
-    | IfI _ | AssertI _ ->
+    | IfI _ | AssertI _ | LetI _ ->
       List.for_all (fun i' ->
         (match i'.it with
         | ReplaceI _ | PerformI _ | AppendI _ | EnterI _ | ExitI _ | ExecuteI _ | ExecuteSeqI _ -> false
@@ -440,28 +442,41 @@ let sink_assignment =
     | _ -> false
   in
   let binds_all i = List.fold_left (fun s i' -> IdSet.union s (binds i')) IdSet.empty (sub_instrs i) in
+  let binds_list il = List.fold_left (fun s i -> IdSet.union s (binds_all i)) IdSet.empty il in
   (* `before`: variables bound by the instructions before `il` *)
   let rec sink before il =
     match il with
-    | ({ it = LetI ({ it = VarE x; _ } as lhs, rhs); _ } as l) :: i :: rest
-      when not (reads_state rhs) && not (IdSet.mem x before) ->
+    | ({ it = LetI ({ it = VarE _ | IterE ({ it = VarE _; _ }, _); _ } as lhs, rhs); _ } as l) :: rest
+      when not (reads_state rhs) && IdSet.is_empty (IdSet.inter (free_expr lhs) before) ->
       let bound = free_expr lhs in
       let uses i = not (IdSet.is_empty (IdSet.inter bound (free_instr i))) in
       let vars = IdSet.union bound (free_expr rhs) in
-      let keep () = l :: sink (IdSet.union before bound) (i :: rest) in
-      if not (uses i) && not (List.exists uses rest) then keep ()
-      else if not (uses i) && can_pass vars i then i :: sink (IdSet.union before (binds_all i)) (l :: rest)
-      else (
-        match i.it with
-        | IfI (c, il1, il2)
-          when IdSet.is_empty (IdSet.inter bound (free_expr c)) && not (List.exists uses rest) ->
-          let after = IdSet.union before (binds_all i) in
-          (match List.exists uses il1, List.exists uses il2 with
-          | true, false -> { i with it = IfI (c, sink before (l :: il1), il2) } :: sink after rest
-          | false, true -> { i with it = IfI (c, il1, sink before (l :: il2)) } :: sink after rest
-          | _ -> keep ())
-        | _ -> keep ()
-      )
+      (* The instructions to move past, up to the first use *)
+      let rec scan passed = function
+        | i :: rest when not (uses i) && can_pass vars i -> scan (i :: passed) rest
+        | rest -> List.rev passed, rest
+      in
+      let passed, rest' = scan [] rest in
+      let before' = IdSet.union before (binds_list passed) in
+      let keep () = l :: sink (IdSet.union before bound) rest in
+      let push_into i c il1 il2 rest'' =
+        match List.exists uses il1, List.exists uses il2 with
+        | true, false -> Some ({ i with it = IfI (c, sink before' (l :: il1), il2) } :: rest'')
+        | false, true -> Some ({ i with it = IfI (c, il1, sink before' (l :: il2)) } :: rest'')
+        | _ -> None
+      in
+      let pushed =
+        match rest' with
+        | ({ it = IfI (c, il1, il2); _ } as i) :: rest''
+          when IdSet.is_empty (IdSet.inter bound (free_expr c)) && not (List.exists uses rest'') ->
+          push_into i c il1 il2 rest''
+        | _ -> None
+      in
+      (match pushed with
+      | Some (i' :: rest'') -> passed @ i' :: sink (IdSet.union before' (binds_all i')) rest''
+      | _ ->
+        let past_cond = List.exists (fun i -> match i.it with LetI _ -> false | _ -> true) passed in
+        if rest' <> [] && past_cond then passed @ sink before' (l :: rest') else keep ())
     | i :: rest ->
       let i' =
         match i.it with
@@ -470,7 +485,7 @@ let sink_assignment =
         | OtherwiseI il -> { i with it = OtherwiseI (sink before il) }
         | _ -> i
       in
-      i' :: sink (IdSet.union before (binds_all i)) rest
+      i' :: sink (IdSet.union before (binds_all i')) rest
     | [] -> []
   in
   sink IdSet.empty
