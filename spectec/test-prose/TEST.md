@@ -6703,7 +6703,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 .........................................................
 
 
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a number is on the top of the stack.
 
 #. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
 
@@ -6749,7 +6749,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 ...................................................................
 
 
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a number is on the top of the stack.
 
 #. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
 
@@ -11794,7 +11794,7 @@ Step_pure/vshuffle Pnn X N i*
 9. Push the value (V128.CONST c) to the stack.
 
 Step_pure/vsplat Lnn X N
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a value of value type num is on the top of the stack.
 2. Pop the value (numtype_0.CONST c_1) from the stack.
 3. Assert: Due to validation, (numtype_0 = $unpack(Lnn)).
 4. Let c be $inv_lanes_(Lnn X N, $packnum_(Lnn, c_1)^N).
@@ -11816,7 +11816,7 @@ Step_pure/vextract_lane lanetype X N sx'? i
   e. Push the value (I32.CONST c_2) to the stack.
 
 Step_pure/vreplace_lane Lnn X N i
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a value of value type num is on the top of the stack.
 2. Pop the value (numtype_0.CONST c_2) from the stack.
 3. Assert: Due to validation, (numtype_0 = $unpack(Lnn)).
 4. Assert: Due to validation, a value of value type V128 is on the top of the stack.
@@ -18900,7 +18900,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 .........................................................
 
 
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a number value is on the top of the stack.
 
 #. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
 
@@ -18946,7 +18946,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 ...................................................................
 
 
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a number value is on the top of the stack.
 
 #. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
 
@@ -29444,7 +29444,7 @@ Step_pure/vshuffle sh i*
 6. Push the value (V128.CONST c) to the stack.
 
 Step_pure/vsplat Lnn X M
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a value of value type num is on the top of the stack.
 2. Pop the value (numtype_0.CONST c_1) from the stack.
 3. Assert: Due to validation, (numtype_0 = $lunpack(Lnn)).
 4. Let c be $inv_lanes_(Lnn X M, $lpacknum_(Lnn, c_1)^M).
@@ -29466,7 +29466,7 @@ Step_pure/vextract_lane lanetype X M sx'? i
   e. Push the value (I32.CONST c_2) to the stack.
 
 Step_pure/vreplace_lane Lnn X M i
-1. Assert: Due to validation, a value is on the top of the stack.
+1. Assert: Due to validation, a value of value type num is on the top of the stack.
 2. Pop the value (numtype_0.CONST c_2) from the stack.
 3. Assert: Due to validation, (numtype_0 = $lunpack(Lnn)).
 4. Assert: Due to validation, a value of value type V128 is on the top of the stack.

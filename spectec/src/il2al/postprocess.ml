@@ -8,16 +8,12 @@ let rec merge_pop_assert' instrs =
   let rec merge_helper acc = function
     (* pop unknown type then assert *)
     | ({ it = AssertI ({ it = TopValueE None; _ } as e1); _ } as i1) ::
-    ({ it = PopI e2; _ } as i2) ::
-    ({ it = AssertI ({ it = BinE (`EqOp, e31, e32); _ }); _ } as i3) :: il ->
-      (match e2.it, e32.it with
-      | CaseE (op, hd::_), VarE _
+    ({ it = PopI { it = CaseE (op, hd :: _); _ }; _ } as i2) ::
+    { it = AssertI { it = BinE (`EqOp, e31, ({ it = VarE _; _ } as e32)); _ }; _ } :: il
       when List.mem (case_head op) ["CONST"; "VCONST"] && Eq.eq_expr e31 hd ->
-        let e1 = { e1 with it = TopValueE (Some e32) } in
-        let i1 = { i1 with it = AssertI e1 } in
-        merge_helper (i2 :: i1 :: acc) il
-      | _ -> merge_helper (i1 :: acc) (i2 :: i3 :: il)
-      )
+      let e1 = { e1 with it = TopValueE (Some e32) } in
+      let i1 = { i1 with it = AssertI e1 } in
+      merge_helper (i2 :: i1 :: acc) il
     (* pop known type *)
     | ({ it = AssertI ({ it = TopValueE None; _ } as e1); _ } as i1) ::
     ({ it = PopI e2; _ } as i2) :: il ->
