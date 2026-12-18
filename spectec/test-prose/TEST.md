@@ -1075,9 +1075,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Else:
 
-   a. Pop all values :math:`{{\mathit{val}}^\ast}` from the top of the stack.
+   a. Let :math:`l` be the label index :math:`{n'} - 1`.
 
-   #. Let :math:`l` be the label index :math:`{n'} - 1`.
+   #. Pop all values :math:`{{\mathit{val}}^\ast}` from the top of the stack.
 
    #. Pop the :math:`\mathsf{label}` from the stack.
 
@@ -1278,21 +1278,17 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 ....................................................
 
 
-1. Let :math:`n` be :math:`0`.
+1. If :math:`{t^?}` is not defined, then:
 
-#. If :math:`{t^?}` is not defined, then:
+   a. Let :math:`n` be :math:`0`.
 
-   #. Let :math:`L` be the :math:`\mathsf{label}` whose arity is :math:`n` and whose continuation is the end of the block.
+#. Else:
 
-   a. Enter the block :math:`{{\mathit{instr}}^\ast}` with the :math:`\mathsf{label}` :math:`L`.
+   a. Let :math:`n` be :math:`1`.
 
-#. Let :math:`n` be :math:`1`.
+#. Let :math:`L` be the :math:`\mathsf{label}` whose arity is :math:`n` and whose continuation is the end of the block.
 
-#. If :math:`{t^?} \neq \epsilon`, then:
-
-   #. Let :math:`L` be the :math:`\mathsf{label}` whose arity is :math:`n` and whose continuation is the end of the block.
-
-   a. Enter the block :math:`{{\mathit{instr}}^\ast}` with the :math:`\mathsf{label}` :math:`L`.
+#. Enter the block :math:`{{\mathit{instr}}^\ast}` with the :math:`\mathsf{label}` :math:`L`.
 
 
 :math:`\mathsf{loop}~{t^?}~{{\mathit{instr}}^\ast}`
@@ -1487,31 +1483,29 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Pop the value :math:`(\mathsf{i{\scriptstyle 32}}{.}\mathsf{const}~i)` from the stack.
 
+#. Assert: Due to validation, :math:`t = {t'}`.
+
 #. If :math:`{{\mathit{sz}}^?}` is not defined, then:
 
-   a. Assert: Due to validation, :math:`{t'} = t`.
-
-   #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|t|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
+   a. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{t'}|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{t}(c)`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{t'}}(c)`.
 
-   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|t|} / 8] = {b^\ast}]`.
+   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{t'}|} / 8] = {b^\ast}]`.
 
 #. Else:
 
-   a. Assert: Due to validation, :math:`t` is :math:`{\mathsf{i}}{n}`.
+   a. Assert: Due to validation, :math:`{t'}` is :math:`{\mathsf{i}}{n}`.
 
    #. Let :math:`n` be :math:`{{\mathit{sz}}^?}`.
-
-   #. Assert: Due to validation, :math:`{t'} = t`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|t|}, n}(c))`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{t'}|}, n}(c))`.
 
    #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : n / 8] = {b^\ast}]`.
 
@@ -2954,9 +2948,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Perform :math:`{\mathrm{initelem}}(s, {\mathit{moduleinst}}, {i_{\mathsf{e}}^\ast}, {{{\mathit{moduleinst}}{.}\mathsf{funcs}{}[x]^\ast}^\ast})`.
 
-#. Let :math:`f` be the frame :math:`\{ \mathsf{module}~{\mathit{moduleinst}} \}`.
-
 #. Perform :math:`{\mathrm{initdata}}(s, {\mathit{moduleinst}}, {i_{\mathsf{d}}^\ast}, {{b^\ast}^\ast})`.
+
+#. Let :math:`f` be the frame :math:`\{ \mathsf{module}~{\mathit{moduleinst}} \}`.
 
 #. Let :math:`{f'}` be the :math:`\mathsf{frame}` :math:`f`.
 
@@ -3562,8 +3556,8 @@ Step_pure/br n'
   e. Push the values val^n to the stack.
   f. Execute the sequence instr'*.
 4. Else:
-  a. Pop all values val* from the top of the stack.
-  b. Let l be (n' - 1).
+  a. Let l be (n' - 1).
+  b. Pop all values val* from the top of the stack.
   c. Pop the label (LABEL_ _ { _ }) from the stack.
   d. Push the values val* to the stack.
   e. Execute the instruction (BR l).
@@ -3656,12 +3650,11 @@ Step_pure/local.tee x
 5. Execute the instruction (LOCAL.SET x).
 
 Step_read/block t? instr*
-1. Let n be 0.
-2. If t? is not defined, then:
-  a. Enter instr* with label (LABEL_ n { [] }).
-3. Let n be 1.
-4. If (t? =/= ?()), then:
-  a. Enter instr* with label (LABEL_ n { [] }).
+1. If t? is not defined, then:
+  a. Let n be 0.
+2. Else:
+  a. Let n be 1.
+3. Enter instr* with label (LABEL_ n { [] }).
 
 Step_read/loop t? instr*
 1. Enter instr* with label (LABEL_ 0 { [(LOOP t? instr*)] }).
@@ -3750,20 +3743,19 @@ Step/store t sz? ao
 3. Pop the value (t'.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
-6. If sz? is not defined, then:
-  a. Assert: Due to validation, (t' = t).
-  b. If (((i + ao.OFFSET) + ($size(t) / 8)) > |$mem(z, 0).BYTES|), then:
+6. Assert: Due to validation, (t = t').
+7. If sz? is not defined, then:
+  a. If (((i + ao.OFFSET) + ($size(t') / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  c. Let b* be $bytes_(t, c).
-  d. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(t) / 8), b*).
-7. Else:
-  a. Assert: Due to validation, t is Inn.
+  b. Let b* be $bytes_(t', c).
+  c. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(t') / 8), b*).
+8. Else:
+  a. Assert: Due to validation, t' is Inn.
   b. Let ?(n) be sz?.
-  c. Assert: Due to validation, (t' = t).
-  d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
+  c. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  e. Let b* be $ibytes_(n, $wrap__($size(t), n, c)).
-  f. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
+  d. Let b* be $ibytes_(n, $wrap__($size(t'), n, c)).
+  e. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
 
 Step/memory.grow
 1. Let z be the current state.
@@ -4440,8 +4432,8 @@ instantiate s module externaddr*
 23. Pop the frame (FRAME_ 0 { $frame(z) }) from the stack.
 24. Let moduleinst be $allocmodule(s, module, externaddr*, val*).
 25. Perform $initelem(s, moduleinst, i_E*, moduleinst.FUNCS[x]**).
-26. Let f be { MODULE: moduleinst }.
-27. Perform $initdata(s, moduleinst, i_D*, b**).
+26. Perform $initdata(s, moduleinst, i_D*, b**).
+27. Let f be { MODULE: moduleinst }.
 28. Push the frame (FRAME_ 0 { f }) to the stack.
 29. If start? is defined, then:
   a. Let ?((START x')) be start?.
@@ -6278,9 +6270,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Else:
 
-   a. Pop all values :math:`{{\mathit{val}}^\ast}` from the top of the stack.
+   a. Let :math:`l` be the label index :math:`{n'} - 1`.
 
-   #. Let :math:`l` be the label index :math:`{n'} - 1`.
+   #. Pop all values :math:`{{\mathit{val}}^\ast}` from the top of the stack.
 
    #. Pop the :math:`\mathsf{label}` from the stack.
 
@@ -6688,11 +6680,11 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Pop the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c_1)` from the stack.
 
-#. Assert: Due to validation, :math:`{(k < {|{i^\ast}|})^{k<N}}`.
-
 #. Let :math:`{{c'}^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{N}}(c_1)~{{\mathrm{lanes}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{N}}(c_2)`.
 
 #. Assert: Due to validation, :math:`{({i^\ast}{}[k] < {|{{c'}^\ast}|})^{k<N}}`.
+
+#. Assert: Due to validation, :math:`{(k < {|{i^\ast}|})^{k<N}}`.
 
 #. Let :math:`c` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{N}}({{{c'}^\ast}{}[{i^\ast}{}[k]]^{k<N}})`.
 
@@ -6839,6 +6831,18 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Pop the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c_1)` from the stack.
 
+#. If :math:`{M'} = M` and :math:`{\mathrm{halfop}}({\mathit{vcvtop}})` is not defined and :math:`{\mathrm{zeroop}}({\mathit{vcvtop}})` is not defined, then:
+
+   a. Let :math:`{{\mathit{ci}}^\ast}` be :math:`{{\mathrm{lanes}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{M}}(c_1)`.
+
+   #. Let :math:`{{{\mathit{cj}}^\ast}^\ast}` be :math:`{\Large\times}~{{{\mathrm{vcvtop}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{M}, {{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({\mathit{vcvtop}}, {\mathit{ci}})^\ast}`.
+
+   #. If :math:`{|{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({{\mathit{cj}}^\ast})^\ast}|} > 0`, then:
+
+      1) Let :math:`c` be an element of :math:`{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({{\mathit{cj}}^\ast})^\ast}`.
+
+      #) Push the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c)` to the stack.
+
 #. If :math:`{\mathrm{halfop}}({\mathit{vcvtop}})` is defined, then:
 
    a. Let :math:`{\mathit{half}}` be :math:`{\mathrm{halfop}}({\mathit{vcvtop}})`.
@@ -6853,19 +6857,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
       #) Push the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c)` to the stack.
 
-#. Else if :math:`{\mathrm{zeroop}}({\mathit{vcvtop}})` is not defined and :math:`{M'} = M`, then:
-
-   a. Let :math:`{{\mathit{ci}}^\ast}` be :math:`{{\mathrm{lanes}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{M}}(c_1)`.
-
-   #. Let :math:`{{{\mathit{cj}}^\ast}^\ast}` be :math:`{\Large\times}~{{{\mathrm{vcvtop}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{M}, {{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({\mathit{vcvtop}}, {\mathit{ci}})^\ast}`.
-
-   #. If :math:`{|{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({{\mathit{cj}}^\ast})^\ast}|} > 0`, then:
-
-      1) Let :math:`c` be an element of :math:`{{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{{\mathsf{i}}{n}}_2}{\mathsf{x}}{M}}({{\mathit{cj}}^\ast})^\ast}`.
-
-      #) Push the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c)` to the stack.
-
-#. If :math:`{\mathrm{zeroop}}({\mathit{vcvtop}}) = \mathsf{zero}` and :math:`{{\mathsf{i}}{n}}_2` is number type and :math:`{{\mathsf{i}}{n}}_1` is number type, then:
+#. If :math:`{{\mathsf{i}}{n}}_2` is number type and :math:`{{\mathsf{i}}{n}}_1` is number type and :math:`{\mathrm{zeroop}}({\mathit{vcvtop}}) = \mathsf{zero}`, then:
 
    a. Let :math:`{{\mathit{ci}}^\ast}` be :math:`{{\mathrm{lanes}}}_{{{{\mathsf{i}}{n}}_1}{\mathsf{x}}{{M'}}}(c_1)`.
 
@@ -7622,31 +7614,29 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Pop the value :math:`(\mathsf{i{\scriptstyle 32}}{.}\mathsf{const}~i)` from the stack.
 
+#. Assert: Due to validation, :math:`{\mathit{nt}} = {\mathit{nt}'}`.
+
 #. If :math:`{{\mathit{sz}}^?}` is not defined, then:
 
-   a. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
-
-   #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}}|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
+   a. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}'}|} / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}}}(c)`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}'}}(c)`.
 
-   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}}|} / 8] = {b^\ast}]`.
+   #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}'}|} / 8] = {b^\ast}]`.
 
 #. Else:
 
-   a. Assert: Due to validation, :math:`{\mathit{nt}}` is :math:`{\mathsf{i}}{n}`.
+   a. Assert: Due to validation, :math:`{\mathit{nt}'}` is :math:`{\mathsf{i}}{n}`.
 
    #. Let :math:`n` be :math:`{{\mathit{sz}}^?}`.
-
-   #. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}}|}, n}(c))`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}'}|}, n}(c))`.
 
    #. Perform :math:`z{}[{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : n / 8] = {b^\ast}]`.
 
@@ -9514,8 +9504,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    #. Let :math:`{{\mathit{lane}}_2^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathit{lanetype}}}{\mathsf{x}}{M}}({\mathit{v{\kern-0.1em\scriptstyle 128}}}_2)`.
 
-   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
-
    #. Let :math:`{{\mathit{lane}}_3^\ast}` be :math:`\epsilon`.
 
    #. For each :math:`{\mathit{lane}}_1` in :math:`{{\mathit{lane}}_1^\ast}` and :math:`{\mathit{lane}}_2` in :math:`{{\mathit{lane}}_2^\ast}`, do:
@@ -9523,6 +9511,8 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
       1) Let :math:`{\mathit{lane}}_3` be :math:`{{{{\mathrm{extend}}}_{1, N}^{\mathsf{s}}}}{({{\mathrm{feq}}}_{N}({\mathit{lane}}_1, {\mathit{lane}}_2))}`.
 
       #) Append :math:`{\mathit{lane}}_3` to :math:`{{\mathit{lane}}_3^\ast}`.
+
+   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
 
    #. Let :math:`{\mathit{v{\kern-0.1em\scriptstyle 128}}}` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{M}}({{\mathit{lane}}_3^\ast})`.
 
@@ -9534,8 +9524,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    #. Let :math:`{{\mathit{lane}}_2^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathit{lanetype}}}{\mathsf{x}}{M}}({\mathit{v{\kern-0.1em\scriptstyle 128}}}_2)`.
 
-   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
-
    #. Let :math:`{{\mathit{lane}}_3^\ast}` be :math:`\epsilon`.
 
    #. For each :math:`{\mathit{lane}}_1` in :math:`{{\mathit{lane}}_1^\ast}` and :math:`{\mathit{lane}}_2` in :math:`{{\mathit{lane}}_2^\ast}`, do:
@@ -9543,6 +9531,8 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
       1) Let :math:`{\mathit{lane}}_3` be :math:`{{{{\mathrm{extend}}}_{1, N}^{\mathsf{s}}}}{({{\mathrm{fne}}}_{N}({\mathit{lane}}_1, {\mathit{lane}}_2))}`.
 
       #) Append :math:`{\mathit{lane}}_3` to :math:`{{\mathit{lane}}_3^\ast}`.
+
+   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
 
    #. Let :math:`{\mathit{v{\kern-0.1em\scriptstyle 128}}}` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{M}}({{\mathit{lane}}_3^\ast})`.
 
@@ -9554,8 +9544,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    #. Let :math:`{{\mathit{lane}}_2^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathit{lanetype}}}{\mathsf{x}}{M}}({\mathit{v{\kern-0.1em\scriptstyle 128}}}_2)`.
 
-   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
-
    #. Let :math:`{{\mathit{lane}}_3^\ast}` be :math:`\epsilon`.
 
    #. For each :math:`{\mathit{lane}}_1` in :math:`{{\mathit{lane}}_1^\ast}` and :math:`{\mathit{lane}}_2` in :math:`{{\mathit{lane}}_2^\ast}`, do:
@@ -9563,6 +9551,8 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
       1) Let :math:`{\mathit{lane}}_3` be :math:`{{{{\mathrm{extend}}}_{1, N}^{\mathsf{s}}}}{({{\mathrm{flt}}}_{N}({\mathit{lane}}_1, {\mathit{lane}}_2))}`.
 
       #) Append :math:`{\mathit{lane}}_3` to :math:`{{\mathit{lane}}_3^\ast}`.
+
+   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
 
    #. Let :math:`{\mathit{v{\kern-0.1em\scriptstyle 128}}}` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{M}}({{\mathit{lane}}_3^\ast})`.
 
@@ -9574,8 +9564,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    #. Let :math:`{{\mathit{lane}}_2^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathit{lanetype}}}{\mathsf{x}}{M}}({\mathit{v{\kern-0.1em\scriptstyle 128}}}_2)`.
 
-   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
-
    #. Let :math:`{{\mathit{lane}}_3^\ast}` be :math:`\epsilon`.
 
    #. For each :math:`{\mathit{lane}}_1` in :math:`{{\mathit{lane}}_1^\ast}` and :math:`{\mathit{lane}}_2` in :math:`{{\mathit{lane}}_2^\ast}`, do:
@@ -9583,6 +9571,8 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
       1) Let :math:`{\mathit{lane}}_3` be :math:`{{{{\mathrm{extend}}}_{1, N}^{\mathsf{s}}}}{({{\mathrm{fgt}}}_{N}({\mathit{lane}}_1, {\mathit{lane}}_2))}`.
 
       #) Append :math:`{\mathit{lane}}_3` to :math:`{{\mathit{lane}}_3^\ast}`.
+
+   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
 
    #. Let :math:`{\mathit{v{\kern-0.1em\scriptstyle 128}}}` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{M}}({{\mathit{lane}}_3^\ast})`.
 
@@ -9594,8 +9584,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    #. Let :math:`{{\mathit{lane}}_2^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathit{lanetype}}}{\mathsf{x}}{M}}({\mathit{v{\kern-0.1em\scriptstyle 128}}}_2)`.
 
-   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
-
    #. Let :math:`{{\mathit{lane}}_3^\ast}` be :math:`\epsilon`.
 
    #. For each :math:`{\mathit{lane}}_1` in :math:`{{\mathit{lane}}_1^\ast}` and :math:`{\mathit{lane}}_2` in :math:`{{\mathit{lane}}_2^\ast}`, do:
@@ -9603,6 +9591,8 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
       1) Let :math:`{\mathit{lane}}_3` be :math:`{{{{\mathrm{extend}}}_{1, N}^{\mathsf{s}}}}{({{\mathrm{fle}}}_{N}({\mathit{lane}}_1, {\mathit{lane}}_2))}`.
 
       #) Append :math:`{\mathit{lane}}_3` to :math:`{{\mathit{lane}}_3^\ast}`.
+
+   #. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
 
    #. Let :math:`{\mathit{v{\kern-0.1em\scriptstyle 128}}}` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{M}}({{\mathit{lane}}_3^\ast})`.
 
@@ -9614,8 +9604,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Let :math:`{{\mathit{lane}}_2^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathit{lanetype}}}{\mathsf{x}}{M}}({\mathit{v{\kern-0.1em\scriptstyle 128}}}_2)`.
 
-#. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
-
 #. Let :math:`{{\mathit{lane}}_3^\ast}` be :math:`\epsilon`.
 
 #. For each :math:`{\mathit{lane}}_1` in :math:`{{\mathit{lane}}_1^\ast}` and :math:`{\mathit{lane}}_2` in :math:`{{\mathit{lane}}_2^\ast}`, do:
@@ -9623,6 +9611,8 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
    a. Let :math:`{\mathit{lane}}_3` be :math:`{{{{\mathrm{extend}}}_{1, N}^{\mathsf{s}}}}{({{\mathrm{fge}}}_{N}({\mathit{lane}}_1, {\mathit{lane}}_2))}`.
 
    #. Append :math:`{\mathit{lane}}_3` to :math:`{{\mathit{lane}}_3^\ast}`.
+
+#. Let :math:`{\mathsf{i}}{n}` be the result for which :math:`{|{\mathsf{i}}{n}|}` :math:`=` :math:`{|{\mathit{lanetype}}|}`.
 
 #. Let :math:`{\mathit{v{\kern-0.1em\scriptstyle 128}}}` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{M}}({{\mathit{lane}}_3^\ast})`.
 
@@ -10563,10 +10553,6 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Let :math:`{\mathit{moduleinst}}_{\mathit{init}}` be the module instance :math:`\{ \mathsf{types}~{{\mathit{functype}}^\ast},\;\allowbreak \mathsf{funcs}~{\mathrm{funcs}}({{\mathit{externaddr}}^\ast})~{({|s{.}\mathsf{funcs}|} + i_{\mathsf{f}})^{i_{\mathsf{f}}<n_{\mathsf{f}}}},\;\allowbreak \mathsf{globals}~{\mathrm{globals}}({{\mathit{externaddr}}^\ast}) \}`.
 
-#. Let :math:`{{\mathit{instr}}_{\mathsf{e}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{\mathrm{runelem}}({{\mathit{elem}}^\ast}{}[i], i)^{i<n_{\mathsf{e}}}}`.
-
-#. Let :math:`{{\mathit{instr}}_{\mathsf{d}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{\mathrm{rundata}}({{\mathit{data}}^\ast}{}[j], j)^{j<n_{\mathsf{d}}}}`.
-
 #. Let :math:`f_{\mathit{init}}` be the frame :math:`\{ \mathsf{module}~{\mathit{moduleinst}}_{\mathit{init}} \}`.
 
 #. Let :math:`z` be the state :math:`(s, f_{\mathit{init}})`.
@@ -10602,6 +10588,10 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 #. Let :math:`{\mathit{moduleinst}}` be :math:`{\mathrm{allocmodule}}(s, {\mathit{module}}, {{\mathit{externaddr}}^\ast}, {{\mathit{val}}^\ast}, {{{\mathit{ref}}^\ast}^\ast})`.
 
 #. Let :math:`f` be the frame :math:`\{ \mathsf{module}~{\mathit{moduleinst}} \}`.
+
+#. Let :math:`{{\mathit{instr}}_{\mathsf{e}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{\mathrm{runelem}}({{\mathit{elem}}^\ast}{}[i], i)^{i<n_{\mathsf{e}}}}`.
+
+#. Let :math:`{{\mathit{instr}}_{\mathsf{d}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{\mathrm{rundata}}({{\mathit{data}}^\ast}{}[j], j)^{j<n_{\mathsf{d}}}}`.
 
 #. Let :math:`{f'}` be the :math:`\mathsf{frame}` :math:`f`.
 
@@ -11595,8 +11585,8 @@ Step_pure/br n'
   e. Push the values val^n to the stack.
   f. Execute the sequence instr'*.
 4. Else:
-  a. Pop all values val* from the top of the stack.
-  b. Let l be (n' - 1).
+  a. Let l be (n' - 1).
+  b. Pop all values val* from the top of the stack.
   c. Pop the label (LABEL_ _ { _ }) from the stack.
   d. Push the values val* to the stack.
   e. Execute the instruction (BR l).
@@ -11787,9 +11777,9 @@ Step_pure/vshuffle Pnn X N i*
 2. Pop the value (V128.CONST c_2) from the stack.
 3. Assert: Due to validation, a value of value type V128 is on the top of the stack.
 4. Pop the value (V128.CONST c_1) from the stack.
-5. Assert: Due to validation, (k < |i*|)^(k<N).
-6. Let c'* be $lanes_(Pnn X N, c_1) :: $lanes_(Pnn X N, c_2).
-7. Assert: Due to validation, (i*[k] < |c'*|)^(k<N).
+5. Let c'* be $lanes_(Pnn X N, c_1) :: $lanes_(Pnn X N, c_2).
+6. Assert: Due to validation, (i*[k] < |c'*|)^(k<N).
+7. Assert: Due to validation, (k < |i*|)^(k<N).
 8. Let c be $inv_lanes_(Pnn X N, c'*[i*[k]]^(k<N)).
 9. Push the value (V128.CONST c) to the stack.
 
@@ -11859,20 +11849,20 @@ Step_pure/vnarrow Jnn_2 X N_2 Jnn_1 X N_1 sx
 Step_pure/vcvtop Lnn_2 X M Lnn_1 X M' vcvtop
 1. Assert: Due to validation, a value of value type V128 is on the top of the stack.
 2. Pop the value (V128.CONST c_1) from the stack.
-3. If $halfop(vcvtop) is defined, then:
+3. If ((M' = M) /\ ($halfop(vcvtop) is not defined /\ $zeroop(vcvtop) is not defined)), then:
+  a. Let ci* be $lanes_(Lnn_1 X M, c_1).
+  b. Let cj** be $setproduct_(`lane_(Lnn_2), $vcvtop__(Lnn_1 X M, Lnn_2 X M, vcvtop, ci)*).
+  c. If (|$inv_lanes_(Lnn_2 X M, cj*)*| > 0), then:
+    1) Let c be an element of $inv_lanes_(Lnn_2 X M, cj*)*.
+    2) Push the value (V128.CONST c) to the stack.
+4. If $halfop(vcvtop) is defined, then:
   a. Let ?(half) be $halfop(vcvtop).
   b. Let ci* be $lanes_(Lnn_1 X M', c_1)[$half(half, 0, M) : M].
   c. Let cj** be $setproduct_(`lane_(Lnn_2), $vcvtop__(Lnn_1 X M', Lnn_2 X M, vcvtop, ci)*).
   d. If (|$inv_lanes_(Lnn_2 X M, cj*)*| > 0), then:
     1) Let c be an element of $inv_lanes_(Lnn_2 X M, cj*)*.
     2) Push the value (V128.CONST c) to the stack.
-4. Else if ($zeroop(vcvtop) is not defined /\ (M' = M)), then:
-  a. Let ci* be $lanes_(Lnn_1 X M, c_1).
-  b. Let cj** be $setproduct_(`lane_(Lnn_2), $vcvtop__(Lnn_1 X M, Lnn_2 X M, vcvtop, ci)*).
-  c. If (|$inv_lanes_(Lnn_2 X M, cj*)*| > 0), then:
-    1) Let c be an element of $inv_lanes_(Lnn_2 X M, cj*)*.
-    2) Push the value (V128.CONST c) to the stack.
-5. If (($zeroop(vcvtop) = ?(ZERO)) /\ (Lnn_2 is numtype /\ Lnn_1 is numtype)), then:
+5. If (Lnn_2 is numtype /\ (Lnn_1 is numtype /\ ($zeroop(vcvtop) = ?(ZERO)))), then:
   a. Let ci* be $lanes_(Lnn_1 X M', c_1).
   b. Let cj** be $setproduct_(`lane_((nt_2 : numtype <: lanetype)), $vcvtop__(Lnn_1 X M', Lnn_2 X M, vcvtop, ci)* :: [$zero(Lnn_2)]^M').
   c. If (|$inv_lanes_(Lnn_2 X M, cj*)*| > 0), then:
@@ -12233,20 +12223,19 @@ Step/store nt sz? ao
 3. Pop the value (nt'.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
-6. If sz? is not defined, then:
-  a. Assert: Due to validation, (nt' = nt).
-  b. If (((i + ao.OFFSET) + ($size(nt) / 8)) > |$mem(z, 0).BYTES|), then:
+6. Assert: Due to validation, (nt = nt').
+7. If sz? is not defined, then:
+  a. If (((i + ao.OFFSET) + ($size(nt') / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  c. Let b* be $nbytes_(nt, c).
-  d. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(nt) / 8), b*).
-7. Else:
-  a. Assert: Due to validation, nt is Inn.
+  b. Let b* be $nbytes_(nt', c).
+  c. Perform $with_mem(z, 0, (i + ao.OFFSET), ($size(nt') / 8), b*).
+8. Else:
+  a. Assert: Due to validation, nt' is Inn.
   b. Let ?(n) be sz?.
-  c. Assert: Due to validation, (nt' = nt).
-  d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
+  c. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
-  e. Let b* be $ibytes_(n, $wrap__($size(nt), n, c)).
-  f. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
+  d. Let b* be $ibytes_(n, $wrap__($size(nt'), n, c)).
+  e. Perform $with_mem(z, 0, (i + ao.OFFSET), (n / 8), b*).
 
 Step/vstore V128 ao
 1. Let z be the current state.
@@ -13133,61 +13122,61 @@ vrelop_ lanetype X M vrelop_ v128_1 v128_2
 3. If (vrelop_ = EQ), then:
   a. Let lane_1* be $lanes_(lanetype X M, v128_1).
   b. Let lane_2* be $lanes_(lanetype X M, v128_2).
-  c. Let Inn be $isize^-1($size(lanetype)).
-  d. Let lane_3* be [].
-  e. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
+  c. Let lane_3* be [].
+  d. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
     1) Let lane_3 be $extend__(1, $sizenn(lanetype), S, $feq_($sizenn(lanetype), lane_1, lane_2)).
     2) Append lane_3 to the lane_3*.
+  e. Let Inn be $isize^-1($size(lanetype)).
   f. Let v128 be $inv_lanes_(Inn X M, lane_3*).
   g. Return v128.
 4. If (vrelop_ = NE), then:
   a. Let lane_1* be $lanes_(lanetype X M, v128_1).
   b. Let lane_2* be $lanes_(lanetype X M, v128_2).
-  c. Let Inn be $isize^-1($size(lanetype)).
-  d. Let lane_3* be [].
-  e. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
+  c. Let lane_3* be [].
+  d. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
     1) Let lane_3 be $extend__(1, $sizenn(lanetype), S, $fne_($sizenn(lanetype), lane_1, lane_2)).
     2) Append lane_3 to the lane_3*.
+  e. Let Inn be $isize^-1($size(lanetype)).
   f. Let v128 be $inv_lanes_(Inn X M, lane_3*).
   g. Return v128.
 5. If (vrelop_ = LT), then:
   a. Let lane_1* be $lanes_(lanetype X M, v128_1).
   b. Let lane_2* be $lanes_(lanetype X M, v128_2).
-  c. Let Inn be $isize^-1($size(lanetype)).
-  d. Let lane_3* be [].
-  e. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
+  c. Let lane_3* be [].
+  d. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
     1) Let lane_3 be $extend__(1, $sizenn(lanetype), S, $flt_($sizenn(lanetype), lane_1, lane_2)).
     2) Append lane_3 to the lane_3*.
+  e. Let Inn be $isize^-1($size(lanetype)).
   f. Let v128 be $inv_lanes_(Inn X M, lane_3*).
   g. Return v128.
 6. If (vrelop_ = GT), then:
   a. Let lane_1* be $lanes_(lanetype X M, v128_1).
   b. Let lane_2* be $lanes_(lanetype X M, v128_2).
-  c. Let Inn be $isize^-1($size(lanetype)).
-  d. Let lane_3* be [].
-  e. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
+  c. Let lane_3* be [].
+  d. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
     1) Let lane_3 be $extend__(1, $sizenn(lanetype), S, $fgt_($sizenn(lanetype), lane_1, lane_2)).
     2) Append lane_3 to the lane_3*.
+  e. Let Inn be $isize^-1($size(lanetype)).
   f. Let v128 be $inv_lanes_(Inn X M, lane_3*).
   g. Return v128.
 7. If (vrelop_ = LE), then:
   a. Let lane_1* be $lanes_(lanetype X M, v128_1).
   b. Let lane_2* be $lanes_(lanetype X M, v128_2).
-  c. Let Inn be $isize^-1($size(lanetype)).
-  d. Let lane_3* be [].
-  e. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
+  c. Let lane_3* be [].
+  d. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
     1) Let lane_3 be $extend__(1, $sizenn(lanetype), S, $fle_($sizenn(lanetype), lane_1, lane_2)).
     2) Append lane_3 to the lane_3*.
+  e. Let Inn be $isize^-1($size(lanetype)).
   f. Let v128 be $inv_lanes_(Inn X M, lane_3*).
   g. Return v128.
 8. Assert: Due to validation, (vrelop_ = GE).
 9. Let lane_1* be $lanes_(lanetype X M, v128_1).
 10. Let lane_2* be $lanes_(lanetype X M, v128_2).
-11. Let Inn be $isize^-1($size(lanetype)).
-12. Let lane_3* be [].
-13. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
+11. Let lane_3* be [].
+12. For each lane_1 in lane_1* and lane_2 in lane_2*, do:
   a. Let lane_3 be $extend__(1, $sizenn(lanetype), S, $fge_($sizenn(lanetype), lane_1, lane_2)).
   b. Append lane_3 to the lane_3*.
+13. Let Inn be $isize^-1($size(lanetype)).
 14. Let v128 be $inv_lanes_(Inn X M, lane_3*).
 15. Return v128.
 
@@ -13628,25 +13617,25 @@ instantiate s module externaddr*
 9. Let n_E be |elem*|.
 10. Let n_D be |data*|.
 11. Let moduleinst_init be { TYPES: functype*; FUNCS: $funcs(externaddr*) :: (|s.FUNCS| + i_F)^(i_F<n_F); GLOBALS: $globals(externaddr*) }.
-12. Let instr_E* be $concat_(`instr, $runelem(elem*[i], i)^(i<n_E)).
-13. Let instr_D* be $concat_(`instr, $rundata(data*[j], j)^(j<n_D)).
-14. Let f_init be { MODULE: moduleinst_init }.
-15. Let z be (s, f_init).
-16. Push the frame (FRAME_ 0 { $frame(z) }) to the stack.
-17. Let val* be [].
-18. For each expr_G in expr_G*, do:
+12. Let f_init be { MODULE: moduleinst_init }.
+13. Let z be (s, f_init).
+14. Push the frame (FRAME_ 0 { $frame(z) }) to the stack.
+15. Let val* be [].
+16. For each expr_G in expr_G*, do:
   a. Let [val] be $Eval_expr(z, expr_G).
   b. Append val to the val*.
-19. Let ref** be [].
-20. For each expr_E* in expr_E**, do:
+17. Let ref** be [].
+18. For each expr_E* in expr_E**, do:
   a. Let ref* be [].
   b. For each expr_E in expr_E*, do:
     1) Let [ref] be $Eval_expr(z, expr_E).
     2) Append ref to the ref*.
   c. Append ref* to the ref**.
-21. Pop the frame (FRAME_ 0 { $frame(z) }) from the stack.
-22. Let moduleinst be $allocmodule(s, module, externaddr*, val*, ref**).
-23. Let f be { MODULE: moduleinst }.
+19. Pop the frame (FRAME_ 0 { $frame(z) }) from the stack.
+20. Let moduleinst be $allocmodule(s, module, externaddr*, val*, ref**).
+21. Let f be { MODULE: moduleinst }.
+22. Let instr_E* be $concat_(`instr, $runelem(elem*[i], i)^(i<n_E)).
+23. Let instr_D* be $concat_(`instr, $rundata(data*[j], j)^(j<n_D)).
 24. Push the frame (FRAME_ 0 { f }) to the stack.
 25. Execute the sequence instr_E*.
 26. Execute the sequence instr_D*.
@@ -17743,111 +17732,103 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Let :math:`{\mathit{catch}}_0~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-   #. If :math:`a < {|z{.}\mathsf{exns}|}`, then:
+   #. If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
 
-      1) If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
+      1) Let :math:`(\mathsf{catch}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
 
-         a) Let :math:`(\mathsf{catch}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+      #) If :math:`a \geq {|z{.}\mathsf{exns}|}`, then:
 
-         #) If :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
+         a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-            1. Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
+         #) Pop the :math:`\mathsf{handler}` from the stack.
 
-            #. Pop the :math:`\mathsf{handler}` from the stack.
+         #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-            #. Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
+         #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-            #. Push the :math:`\mathsf{handler}` :math:`{H'}`.
+         #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-            #. Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+         #) Execute the instruction :math:`\mathsf{throw\_ref}`.
 
-            #. Execute the instruction :math:`\mathsf{throw\_ref}`.
+      #) Else if :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
 
-         #) Else:
+         a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-            1. Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
+         #) Pop the :math:`\mathsf{handler}` from the stack.
 
-            #. Pop the :math:`\mathsf{handler}` from the stack.
+         #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-            #. Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
+         #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-            #. Execute the instruction :math:`(\mathsf{br}~l)`.
+         #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-      #) Else if :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_ref}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
-
-         a) Let :math:`(\mathsf{catch\_ref}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
-
-         #) If :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
-
-            1. Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
-
-            #. Pop the :math:`\mathsf{handler}` from the stack.
-
-            #. Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
-
-            #. Push the :math:`\mathsf{handler}` :math:`{H'}`.
-
-            #. Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
-
-            #. Execute the instruction :math:`\mathsf{throw\_ref}`.
-
-         #) Else:
-
-            1. Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
-
-            #. Pop the :math:`\mathsf{handler}` from the stack.
-
-            #. Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
-
-            #. Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
-
-            #. Execute the instruction :math:`(\mathsf{br}~l)`.
+         #) Execute the instruction :math:`\mathsf{throw\_ref}`.
 
       #) Else:
 
-         a) If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_all}~{\mathit{labelidx}}`, then:
+         a) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
 
-            1. Let :math:`(\mathsf{catch\_all}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+         #) Pop the :math:`\mathsf{handler}` from the stack.
 
-            #. Pop the :math:`\mathsf{handler}` from the stack.
+         #) Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
 
-            #. Execute the instruction :math:`(\mathsf{br}~l)`.
+         #) Execute the instruction :math:`(\mathsf{br}~l)`.
 
-         #) Else if :math:`{\mathit{catch}}_0` is not some :math:`\mathsf{catch\_all\_ref}~{\mathit{labelidx}}`, then:
+   #. Else if :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_ref}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
 
-            1. Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
+      1) Let :math:`(\mathsf{catch\_ref}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
 
-            #. Pop the :math:`\mathsf{handler}` from the stack.
+      #) If :math:`a \geq {|z{.}\mathsf{exns}|}`, then:
 
-            #. Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
+         a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-            #. Push the :math:`\mathsf{handler}` :math:`{H'}`.
+         #) Pop the :math:`\mathsf{handler}` from the stack.
 
-            #. Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+         #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-            #. Execute the instruction :math:`\mathsf{throw\_ref}`.
+         #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-         #) Else:
+         #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-            1. Let :math:`(\mathsf{catch\_all\_ref}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+         #) Execute the instruction :math:`\mathsf{throw\_ref}`.
 
-            #. Pop the :math:`\mathsf{handler}` from the stack.
+      #) Else if :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
 
-            #. Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+         a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-            #. Execute the instruction :math:`(\mathsf{br}~l)`.
+         #) Pop the :math:`\mathsf{handler}` from the stack.
 
-   #. Else if :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_all}~{\mathit{labelidx}}`, then:
+         #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-      1) Let :math:`(\mathsf{catch\_all}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+         #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-      #) Pop the :math:`\mathsf{handler}` from the stack.
+         #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-      #) Execute the instruction :math:`(\mathsf{br}~l)`.
+         #) Execute the instruction :math:`\mathsf{throw\_ref}`.
+
+      #) Else:
+
+         a) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
+
+         #) Pop the :math:`\mathsf{handler}` from the stack.
+
+         #) Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
+
+         #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+
+         #) Execute the instruction :math:`(\mathsf{br}~l)`.
 
    #. Else:
 
-      1) If :math:`{\mathit{catch}}_0` is not some :math:`\mathsf{catch\_all\_ref}~{\mathit{labelidx}}`, then:
+      1) If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_all}~{\mathit{labelidx}}`, then:
+
+         a) Let :math:`(\mathsf{catch\_all}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+
+         #) Pop the :math:`\mathsf{handler}` from the stack.
+
+         #) Execute the instruction :math:`(\mathsf{br}~l)`.
+
+      #) Else if :math:`{\mathit{catch}}_0` is not some :math:`\mathsf{catch\_all\_ref}~{\mathit{labelidx}}`, then:
 
          a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
@@ -19344,111 +19325,103 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
             1. Let :math:`{\mathit{catch}}_0~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-            #. If :math:`a < {|z{.}\mathsf{exns}|}`, then:
+            #. If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
 
-               a. If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
+               a. Let :math:`(\mathsf{catch}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
 
-                  1) Let :math:`(\mathsf{catch}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+               #. If :math:`a \geq {|z{.}\mathsf{exns}|}`, then:
 
-                  #) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
+                  1) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-                  #) If :math:`x < {|z{.}\mathsf{module}{.}\mathsf{tags}|}` and :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} = z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
+                  #) Pop the :math:`\mathsf{handler}` from the stack.
 
-                     a) Pop the :math:`\mathsf{handler}` from the stack.
+                  #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-                     #) Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
+                  #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-                     #) Execute the instruction :math:`(\mathsf{br}~l)`.
+                  #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-                  #) Else:
+                  #) Execute the instruction :math:`\mathsf{throw\_ref}`.
 
-                     a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
+               #. Else if :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
 
-                     #) Pop the :math:`\mathsf{handler}` from the stack.
+                  1) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-                     #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
+                  #) Pop the :math:`\mathsf{handler}` from the stack.
 
-                     #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
+                  #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-                     #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+                  #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-                     #) Execute the instruction :math:`\mathsf{throw\_ref}`.
+                  #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-               #. Else if :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_ref}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
-
-                  1) Let :math:`(\mathsf{catch\_ref}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
-
-                  #) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
-
-                  #) If :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
-
-                     a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
-
-                     #) Pop the :math:`\mathsf{handler}` from the stack.
-
-                     #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
-
-                     #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
-
-                     #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
-
-                     #) Execute the instruction :math:`\mathsf{throw\_ref}`.
-
-                  #) Else:
-
-                     a) Pop the :math:`\mathsf{handler}` from the stack.
-
-                     #) Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
-
-                     #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
-
-                     #) Execute the instruction :math:`(\mathsf{br}~l)`.
+                  #) Execute the instruction :math:`\mathsf{throw\_ref}`.
 
                #. Else:
 
-                  1) If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_all}~{\mathit{labelidx}}`, then:
+                  1) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
 
-                     a) Let :math:`(\mathsf{catch\_all}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+                  #) Pop the :math:`\mathsf{handler}` from the stack.
 
-                     #) Pop the :math:`\mathsf{handler}` from the stack.
+                  #) Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
 
-                     #) Execute the instruction :math:`(\mathsf{br}~l)`.
+                  #) Execute the instruction :math:`(\mathsf{br}~l)`.
 
-                  #) Else if :math:`{\mathit{catch}}_0` is not some :math:`\mathsf{catch\_all\_ref}~{\mathit{labelidx}}`, then:
+            #. Else if :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_ref}~{\mathit{tagidx}}~{\mathit{labelidx}}`, then:
 
-                     a) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
+               a. Let :math:`(\mathsf{catch\_ref}~x~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
 
-                     #) Pop the :math:`\mathsf{handler}` from the stack.
+               #. If :math:`a \geq {|z{.}\mathsf{exns}|}`, then:
 
-                     #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
+                  1) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-                     #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
+                  #) Pop the :math:`\mathsf{handler}` from the stack.
 
-                     #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+                  #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-                     #) Execute the instruction :math:`\mathsf{throw\_ref}`.
+                  #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-                  #) Else:
+                  #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-                     a) Let :math:`(\mathsf{catch\_all\_ref}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+                  #) Execute the instruction :math:`\mathsf{throw\_ref}`.
 
-                     #) Pop the :math:`\mathsf{handler}` from the stack.
+               #. Else if :math:`x \geq {|z{.}\mathsf{module}{.}\mathsf{tags}|}` or :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{tag} \neq z{.}\mathsf{module}{.}\mathsf{tags}{}[x]`, then:
 
-                     #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+                  1) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
-                     #) Execute the instruction :math:`(\mathsf{br}~l)`.
+                  #) Pop the :math:`\mathsf{handler}` from the stack.
 
-            #. Else if :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_all}~{\mathit{labelidx}}`, then:
+                  #) Let :math:`{H'}` be the :math:`\mathsf{handler}` whose arity is :math:`n` and whose catch handler is :math:`{{\mathit{catch}'}^\ast}`.
 
-               a. Let :math:`(\mathsf{catch\_all}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+                  #) Push the :math:`\mathsf{handler}` :math:`{H'}`.
 
-               #. Pop the :math:`\mathsf{handler}` from the stack.
+                  #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
 
-               #. Execute the instruction :math:`(\mathsf{br}~l)`.
+                  #) Execute the instruction :math:`\mathsf{throw\_ref}`.
+
+               #. Else:
+
+                  1) Let :math:`{{\mathit{val}}^\ast}` be :math:`z{.}\mathsf{exns}{}[a]{.}\mathsf{fields}`.
+
+                  #) Pop the :math:`\mathsf{handler}` from the stack.
+
+                  #) Push the values :math:`{{\mathit{val}}^\ast}` to the stack.
+
+                  #) Push the value :math:`(\mathsf{ref{.}exn}~a)` to the stack.
+
+                  #) Execute the instruction :math:`(\mathsf{br}~l)`.
 
             #. Else:
 
-               a. If :math:`{\mathit{catch}}_0` is not some :math:`\mathsf{catch\_all\_ref}~{\mathit{labelidx}}`, then:
+               a. If :math:`{\mathit{catch}}_0` is some :math:`\mathsf{catch\_all}~{\mathit{labelidx}}`, then:
+
+                  1) Let :math:`(\mathsf{catch\_all}~l)` be the destructuring of :math:`{\mathit{catch}}_0`.
+
+                  #) Pop the :math:`\mathsf{handler}` from the stack.
+
+                  #) Execute the instruction :math:`(\mathsf{br}~l)`.
+
+               #. Else if :math:`{\mathit{catch}}_0` is not some :math:`\mathsf{catch\_all\_ref}~{\mathit{labelidx}}`, then:
 
                   1) Let :math:`{\mathit{catch}}~{{\mathit{catch}'}^\ast}` be :math:`{{\mathit{catch}''}^\ast}`.
 
@@ -19553,9 +19526,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Let :math:`z` be the current state.
 
-#. Let :math:`({\mathit{at}}~{\mathit{lim}}~{\mathit{rt}})` be the destructuring of :math:`z{.}\mathsf{tables}{}[x]{.}\mathsf{type}`.
-
 #. Let :math:`n` be the length of :math:`z{.}\mathsf{tables}{}[x]{.}\mathsf{refs}`.
+
+#. Let :math:`({\mathit{at}}~{\mathit{lim}}~{\mathit{rt}})` be the destructuring of :math:`z{.}\mathsf{tables}{}[x]{.}\mathsf{type}`.
 
 #. Push the value :math:`({\mathit{at}}{.}\mathsf{const}~n)` to the stack.
 
@@ -19862,9 +19835,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Let :math:`z` be the current state.
 
-#. Let :math:`({\mathit{at}}~{\mathit{lim}}~\mathsf{page})` be the destructuring of :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{type}`.
-
 #. Let :math:`n \cdot 64 \, {\mathrm{Ki}}` be the length of :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}`.
+
+#. Let :math:`({\mathit{at}}~{\mathit{lim}}~\mathsf{page})` be the destructuring of :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{type}`.
 
 #. Push the value :math:`({\mathit{at}}{.}\mathsf{const}~n)` to the stack.
 
@@ -20733,31 +20706,29 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Pop the value :math:`({\mathit{at}}{.}\mathsf{const}~i)` from the stack.
 
+#. Assert: Due to validation, :math:`{\mathit{nt}} = {\mathit{nt}'}`.
+
 #. If :math:`{{\mathit{storeop}}^?}` is not defined, then:
 
-   a. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
-
-   #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}}|} / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
+   a. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + {|{\mathit{nt}'}|} / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}}}(c)`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathit{nt}'}}(c)`.
 
-   #. Replace :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}}|} / 8]` with :math:`{b^\ast}`.
+   #. Replace :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : {|{\mathit{nt}'}|} / 8]` with :math:`{b^\ast}`.
 
 #. Else:
 
-   a. Assert: Due to validation, :math:`{\mathit{nt}}` is address type.
+   a. Assert: Due to validation, :math:`{\mathit{nt}'}` is address type.
 
    #. Let :math:`n` be :math:`{{\mathit{storeop}}^?}`.
-
-   #. Assert: Due to validation, :math:`{\mathit{nt}'} = {\mathit{nt}}`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
       1) Trap.
 
-   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}}|}, n}(c))`.
+   #. Let :math:`{b^\ast}` be :math:`{{\mathrm{bytes}}}_{{\mathsf{i}}{n}}({{\mathrm{wrap}}}_{{|{\mathit{nt}'}|}, n}(c))`.
 
    #. Replace :math:`z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}{}[i + {\mathit{ao}}{.}\mathsf{offset} : n / 8]` with :math:`{b^\ast}`.
 
@@ -20918,9 +20889,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, there are at least :math:`n` values on the top of the stack.
 
-#. Pop the values :math:`{{\mathit{val}}^{n}}` from the stack.
-
 #. Let :math:`a` be the length of :math:`z{.}\mathsf{arrays}`.
+
+#. Pop the values :math:`{{\mathit{val}}^{n}}` from the stack.
 
 #. Let :math:`{\mathit{ai}}` be the array instance :math:`\{ \mathsf{type}~z{.}\mathsf{types}{}[x],\;\allowbreak \mathsf{fields}~{{{\mathrm{pack}}}_{{\mathit{zt}}}({\mathit{val}})^{n}} \}`.
 
@@ -24715,8 +24686,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Let :math:`{c_2^\ast}` be :math:`{{\mathrm{lanes}}}_{{{\mathsf{f}}{N}}{\mathsf{x}}{M}}(v_2)`.
 
-#. Let :math:`{\mathsf{i}}{N}` be the result for which :math:`{|{\mathsf{i}}{N}|}` :math:`=` :math:`{|{\mathsf{f}}{N}|}`.
-
 #. Let :math:`{c^\ast}` be :math:`\epsilon`.
 
 #. For each :math:`c_1` in :math:`{c_1^\ast}` and :math:`c_2` in :math:`{c_2^\ast}`, do:
@@ -24724,6 +24693,8 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
    a. Let :math:`c` be :math:`{{{{\mathrm{extend}}}_{1, N}^{\mathsf{s}}}}{({{\mathrm{f}}}_{N}(c_1, c_2))}`.
 
    #. Append :math:`c` to :math:`{c^\ast}`.
+
+#. Let :math:`{\mathsf{i}}{N}` be the result for which :math:`{|{\mathsf{i}}{N}|}` :math:`=` :math:`{|{\mathsf{f}}{N}|}`.
 
 #. Return :math:`{{{{\mathrm{lanes}}}_{{{\mathsf{i}}{N}}{\mathsf{x}}{M}}^{{-1}}}}{({c^\ast})}`.
 
@@ -25894,9 +25865,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Let :math:`{{\mathit{type}'}^\ast}~{\mathit{type}}` be :math:`{{\mathit{type}''}^\ast}`.
 
-#. Let :math:`(\mathsf{type}~{\mathit{rectype}})` be the destructuring of :math:`{\mathit{type}}`.
-
 #. Let :math:`{{\mathit{deftype}'}^\ast}` be :math:`{{{\mathrm{alloctype}}^\ast}}{({{\mathit{type}'}^\ast})}`.
+
+#. Let :math:`(\mathsf{type}~{\mathit{rectype}})` be the destructuring of :math:`{\mathit{type}}`.
 
 #. Let :math:`x` be the length of :math:`{{\mathit{deftype}'}^\ast}`.
 
@@ -26209,14 +26180,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Let :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\ast}~{{\mathit{tag}}^\ast}~{{\mathit{global}}^\ast}~{{\mathit{mem}}^\ast}~{{\mathit{table}}^\ast}~{{\mathit{func}}^\ast}~{{\mathit{data}}^\ast}~{{\mathit{elem}}^\ast}~{{\mathit{start}}^?}~{{\mathit{export}}^\ast})` be the destructuring of :math:`{\mathit{module}}`.
 
-#. Let :math:`{{\mathit{ga}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{globals}}({{\mathit{externaddr}}^\ast})`.
-
-#. Let :math:`{{\mathit{ma}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{mems}}({{\mathit{externaddr}}^\ast})`.
-
-#. Let :math:`{{\mathit{ta}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{tables}}({{\mathit{externaddr}}^\ast})`.
-
-#. Let :math:`{{\mathit{fa}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{funcs}}({{\mathit{externaddr}}^\ast})`.
-
 #. Let :math:`{{\mathit{tagtype}}^\ast}` be the tag type sequence :math:`\epsilon`.
 
 #. For each :math:`{\mathit{tag}}` in :math:`{{\mathit{tag}}^\ast}`, do:
@@ -26273,8 +26236,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    #. Append :math:`{{\mathit{byte}}^\ast}` to :math:`{{{\mathit{byte}}^\ast}^\ast}`.
 
-#. Let :math:`{{\mathit{aa}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{tags}}({{\mathit{externaddr}}^\ast})`.
-
 #. Let :math:`{{\mathit{elemtype}}^\ast}` be the reference type sequence :math:`\epsilon`.
 
 #. For each :math:`{\mathit{elem}}` in :math:`{{\mathit{elem}}^\ast}`, do:
@@ -26282,6 +26243,16 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
    a. Let :math:`(\mathsf{elem}~{\mathit{elemtype}}~{{\mathit{expr}}_{\mathsf{e}}^\ast}~{\mathit{elemmode}})` be the destructuring of :math:`{\mathit{elem}}`.
 
    #. Append :math:`{\mathit{elemtype}}` to :math:`{{\mathit{elemtype}}^\ast}`.
+
+#. Let :math:`{{\mathit{aa}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{tags}}({{\mathit{externaddr}}^\ast})`.
+
+#. Let :math:`{{\mathit{ga}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{globals}}({{\mathit{externaddr}}^\ast})`.
+
+#. Let :math:`{{\mathit{ma}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{mems}}({{\mathit{externaddr}}^\ast})`.
+
+#. Let :math:`{{\mathit{ta}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{tables}}({{\mathit{externaddr}}^\ast})`.
+
+#. Let :math:`{{\mathit{fa}}_{\mathsf{i}}^\ast}` be :math:`{\mathrm{funcs}}({{\mathit{externaddr}}^\ast})`.
 
 #. Let :math:`{{\mathit{dt}}^\ast}` be :math:`{{{\mathrm{alloctype}}^\ast}}{({{\mathit{type}}^\ast})}`.
 
@@ -26327,14 +26298,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    #. Append :math:`{\mathit{da}}` to :math:`{{\mathit{da}}^\ast}`.
 
-#. Let :math:`{{\mathit{xi}}^\ast}` be :math:`\epsilon`.
-
-#. For each :math:`{\mathit{export}}` in :math:`{{\mathit{export}}^\ast}`, do:
-
-   a. Let :math:`{\mathit{xi}}` be the export instance :math:`{\mathrm{allocexport}}({\mathit{moduleinst}}, {\mathit{export}})`.
-
-   #. Append :math:`{\mathit{xi}}` to :math:`{{\mathit{xi}}^\ast}`.
-
 #. Let :math:`{{\mathit{ea}}^\ast}` be :math:`\epsilon`.
 
 #. For each :math:`{\mathit{elemtype}}` in :math:`{{\mathit{elemtype}}^\ast}` and :math:`{{\mathit{ref}}_{\mathsf{e}}^\ast}` in :math:`{{{\mathit{ref}}_{\mathsf{e}}^\ast}^\ast}`, do:
@@ -26342,6 +26305,14 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
    a. Let :math:`{\mathit{ea}}` be the elem address :math:`{\mathrm{allocelem}}(s, {{\mathit{elemtype}}}{{}[ {:=}\, {{\mathit{dt}}^\ast} ]}, {{\mathit{ref}}_{\mathsf{e}}^\ast})`.
 
    #. Append :math:`{\mathit{ea}}` to :math:`{{\mathit{ea}}^\ast}`.
+
+#. Let :math:`{{\mathit{xi}}^\ast}` be :math:`\epsilon`.
+
+#. For each :math:`{\mathit{export}}` in :math:`{{\mathit{export}}^\ast}`, do:
+
+   a. Let :math:`{\mathit{xi}}` be the export instance :math:`{\mathrm{allocexport}}({\mathit{moduleinst}}, {\mathit{export}})`.
+
+   #. Append :math:`{\mathit{xi}}` to :math:`{{\mathit{xi}}^\ast}`.
 
 #. Let :math:`{\mathit{moduleinst}}` be the module instance :math:`\{ \mathsf{types}~{{\mathit{dt}}^\ast},\;\allowbreak \mathsf{tags}~{{\mathit{aa}}_{\mathsf{i}}^\ast}~{{\mathit{aa}}^\ast},\;\allowbreak \mathsf{globals}~{{\mathit{ga}}_{\mathsf{i}}^\ast}~{{\mathit{ga}}^\ast},\;\allowbreak \mathsf{mems}~{{\mathit{ma}}_{\mathsf{i}}^\ast}~{{\mathit{ma}}^\ast},\;\allowbreak \mathsf{tables}~{{\mathit{ta}}_{\mathsf{i}}^\ast}~{{\mathit{ta}}^\ast},\;\allowbreak \mathsf{funcs}~{{\mathit{fa}}_{\mathsf{i}}^\ast}~{{\mathit{fa}}^\ast},\;\allowbreak \mathsf{datas}~{{\mathit{da}}^\ast},\;\allowbreak \mathsf{elems}~{{\mathit{ea}}^\ast},\;\allowbreak \mathsf{exports}~{{\mathit{xi}}^\ast} \}`.
 
@@ -26467,8 +26438,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Let :math:`{{\mathit{xt}}_{\mathsf{i}}^\ast}~\rightarrow~{{\mathit{xt}}_{\mathsf{e}}^\ast}` be the destructuring of the type of :math:`{\mathit{module}}`.
 
-#. Let :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\ast}~{{\mathit{tag}}^\ast}~{{\mathit{global}}^\ast}~{{\mathit{mem}}^\ast}~{{\mathit{table}}^\ast}~{{\mathit{func}}^\ast}~{{\mathit{data}}^\ast}~{{\mathit{elem}}^\ast}~{{\mathit{start}}^?}~{{\mathit{export}}^\ast})` be the destructuring of :math:`{\mathit{module}}`.
-
 #. If :math:`{|{{\mathit{externaddr}}^\ast}|} \neq {|{{\mathit{xt}}_{\mathsf{i}}^\ast}|}`, then:
 
    a. Fail.
@@ -26478,6 +26447,8 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
    a. If :math:`{\mathit{externaddr}}` is not :ref:`valid <valid-val>` with type :math:`{\mathit{xt}}_{\mathsf{i}}`, then:
 
       1) Fail.
+
+#. Let :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\ast}~{{\mathit{tag}}^\ast}~{{\mathit{global}}^\ast}~{{\mathit{mem}}^\ast}~{{\mathit{table}}^\ast}~{{\mathit{func}}^\ast}~{{\mathit{data}}^\ast}~{{\mathit{elem}}^\ast}~{{\mathit{start}}^?}~{{\mathit{export}}^\ast})` be the destructuring of :math:`{\mathit{module}}`.
 
 #. Let :math:`{{\mathit{expr}}_{\mathsf{g}}^\ast}` be the expression sequence :math:`\epsilon`.
 
@@ -26509,10 +26480,6 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Let :math:`{\mathit{moduleinst}}_0` be the module instance :math:`\{ \mathsf{types}~{{{\mathrm{alloctype}}^\ast}}{({{\mathit{type}}^\ast})},\;\allowbreak \mathsf{globals}~{\mathrm{globals}}({{\mathit{externaddr}}^\ast}),\;\allowbreak \mathsf{funcs}~{\mathrm{funcs}}({{\mathit{externaddr}}^\ast})~{({|s{.}\mathsf{funcs}|} + i_{\mathsf{f}})^{i_{\mathsf{f}}<{|{{\mathit{func}}^\ast}|}}} \}`.
 
-#. Let :math:`{{\mathit{instr}}_{\mathsf{d}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{{\mathrm{rundata}}}_{i_{\mathsf{d}}}({{\mathit{data}}^\ast}{}[i_{\mathsf{d}}])^{i_{\mathsf{d}}<{|{{\mathit{data}}^\ast}|}}}`.
-
-#. Let :math:`{{\mathit{instr}}_{\mathsf{e}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{{\mathrm{runelem}}}_{i_{\mathsf{e}}}({{\mathit{elem}}^\ast}{}[i_{\mathsf{e}}])^{i_{\mathsf{e}}<{|{{\mathit{elem}}^\ast}|}}}`.
-
 #. Let :math:`z` be the state :math:`(s, \{ \mathsf{module}~{\mathit{moduleinst}}_0 \})`.
 
 #. Let :math:`F` be the :math:`\mathsf{frame}` :math:`z{.}\mathsf{frame}`.
@@ -26530,6 +26497,10 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 #. Let :math:`(s, f)` be the destructuring of :math:`z`.
 
 #. Let :math:`{\mathit{moduleinst}}` be :math:`{\mathrm{allocmodule}}(s, {\mathit{module}}, {{\mathit{externaddr}}^\ast}, {{\mathit{val}}_{\mathsf{g}}^\ast}, {{\mathit{ref}}_{\mathsf{t}}^\ast}, {{{\mathit{ref}}_{\mathsf{e}}^\ast}^\ast})`.
+
+#. Let :math:`{{\mathit{instr}}_{\mathsf{d}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{{\mathrm{rundata}}}_{i_{\mathsf{d}}}({{\mathit{data}}^\ast}{}[i_{\mathsf{d}}])^{i_{\mathsf{d}}<{|{{\mathit{data}}^\ast}|}}}`.
+
+#. Let :math:`{{\mathit{instr}}_{\mathsf{e}}^\ast}` be the :ref:`concatenation <notation-concat>` of :math:`{{{\mathrm{runelem}}}_{i_{\mathsf{e}}}({{\mathit{elem}}^\ast}{}[i_{\mathsf{e}}])^{i_{\mathsf{e}}<{|{{\mathit{elem}}^\ast}|}}}`.
 
 #. Let :math:`{F'}` be the :math:`\mathsf{frame}` :math:`\{ \mathsf{module}~{\mathit{moduleinst}} \}`.
 
@@ -28902,60 +28873,56 @@ Step_read/throw_ref-handler-*
   c. Execute the instruction THROW_REF.
 7. Else:
   a. Let [catch_0] :: catch'* be catch''*.
-  b. If (a < |$exninst(z)|), then:
-    1) If catch_0 is some CATCH, then:
-      a) Let (CATCH x l) be catch_0.
-      b) If ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
-        1. Let [catch] :: catch'* be catch''*.
-        2. Pop the handler (HANDLER_ _ { _ }) from the stack.
-        3. Push the handler (HANDLER_ n { catch'* }) to the stack.
-        4. Push the value (REF.EXN_ADDR a) to the stack.
-        5. Execute the instruction THROW_REF.
-      c) Else:
-        1. Let val* be $exninst(z)[a].FIELDS.
-        2. Pop the handler (HANDLER_ _ { _ }) from the stack.
-        3. Push the values val* to the stack.
-        4. Execute the instruction (BR l).
-    2) Else if catch_0 is some CATCH_REF, then:
-      a) Let (CATCH_REF x l) be catch_0.
-      b) If ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
-        1. Let [catch] :: catch'* be catch''*.
-        2. Pop the handler (HANDLER_ _ { _ }) from the stack.
-        3. Push the handler (HANDLER_ n { catch'* }) to the stack.
-        4. Push the value (REF.EXN_ADDR a) to the stack.
-        5. Execute the instruction THROW_REF.
-      c) Else:
-        1. Let val* be $exninst(z)[a].FIELDS.
-        2. Pop the handler (HANDLER_ _ { _ }) from the stack.
-        3. Push the values val* to the stack.
-        4. Push the value (REF.EXN_ADDR a) to the stack.
-        5. Execute the instruction (BR l).
-    3) Else if catch_0 is some CATCH_ALL, then:
-      a) Let (CATCH_ALL l) be catch_0.
-      b) Pop the handler (HANDLER_ _ { _ }) from the stack.
-      c) Execute the instruction (BR l).
-    4) Else if catch_0 is not CATCH_ALL_REF, then:
+  b. If catch_0 is some CATCH, then:
+    1) Let (CATCH x l) be catch_0.
+    2) If (a >= |$exninst(z)|), then:
       a) Let [catch] :: catch'* be catch''*.
       b) Pop the handler (HANDLER_ _ { _ }) from the stack.
       c) Push the handler (HANDLER_ n { catch'* }) to the stack.
       d) Push the value (REF.EXN_ADDR a) to the stack.
       e) Execute the instruction THROW_REF.
-    5) Else:
-      a) Let (CATCH_ALL_REF l) be catch_0.
+    3) Else if ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
+      a) Let [catch] :: catch'* be catch''*.
       b) Pop the handler (HANDLER_ _ { _ }) from the stack.
-      c) Push the value (REF.EXN_ADDR a) to the stack.
+      c) Push the handler (HANDLER_ n { catch'* }) to the stack.
+      d) Push the value (REF.EXN_ADDR a) to the stack.
+      e) Execute the instruction THROW_REF.
+    4) Else:
+      a) Let val* be $exninst(z)[a].FIELDS.
+      b) Pop the handler (HANDLER_ _ { _ }) from the stack.
+      c) Push the values val* to the stack.
       d) Execute the instruction (BR l).
-  c. Else if catch_0 is some CATCH_ALL, then:
+  c. Else if catch_0 is some CATCH_REF, then:
+    1) Let (CATCH_REF x l) be catch_0.
+    2) If (a >= |$exninst(z)|), then:
+      a) Let [catch] :: catch'* be catch''*.
+      b) Pop the handler (HANDLER_ _ { _ }) from the stack.
+      c) Push the handler (HANDLER_ n { catch'* }) to the stack.
+      d) Push the value (REF.EXN_ADDR a) to the stack.
+      e) Execute the instruction THROW_REF.
+    3) Else if ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
+      a) Let [catch] :: catch'* be catch''*.
+      b) Pop the handler (HANDLER_ _ { _ }) from the stack.
+      c) Push the handler (HANDLER_ n { catch'* }) to the stack.
+      d) Push the value (REF.EXN_ADDR a) to the stack.
+      e) Execute the instruction THROW_REF.
+    4) Else:
+      a) Let val* be $exninst(z)[a].FIELDS.
+      b) Pop the handler (HANDLER_ _ { _ }) from the stack.
+      c) Push the values val* to the stack.
+      d) Push the value (REF.EXN_ADDR a) to the stack.
+      e) Execute the instruction (BR l).
+  d. Else if catch_0 is some CATCH_ALL, then:
     1) Let (CATCH_ALL l) be catch_0.
     2) Pop the handler (HANDLER_ _ { _ }) from the stack.
     3) Execute the instruction (BR l).
-  d. Else if catch_0 is not CATCH_ALL_REF, then:
+  e. Else if catch_0 is not CATCH_ALL_REF, then:
     1) Let [catch] :: catch'* be catch''*.
     2) Pop the handler (HANDLER_ _ { _ }) from the stack.
     3) Push the handler (HANDLER_ n { catch'* }) to the stack.
     4) Push the value (REF.EXN_ADDR a) to the stack.
     5) Execute the instruction THROW_REF.
-  e. Else:
+  f. Else:
     1) Let (CATCH_ALL_REF l) be catch_0.
     2) Pop the handler (HANDLER_ _ { _ }) from the stack.
     3) Push the value (REF.EXN_ADDR a) to the stack.
@@ -29651,60 +29618,56 @@ Step_read/throw_ref
       c) Execute the instruction THROW_REF.
     3) Else:
       a) Let [catch_0] :: catch'* be catch''*.
-      b) If (a < |$exninst(z)|), then:
-        1. If catch_0 is some CATCH, then:
-          a. Let (CATCH x l) be catch_0.
-          b. Let val* be $exninst(z)[a].FIELDS.
-          c. If ((x < |$tagaddr(z)|) /\ ($exninst(z)[a].TAG = $tagaddr(z)[x])), then:
-            1) Pop the handler (HANDLER_ _ { _ }) from the stack.
-            2) Push the values val* to the stack.
-            3) Execute the instruction (BR l).
-          d. Else:
-            1) Let [catch] :: catch'* be catch''*.
-            2) Pop the handler (HANDLER_ _ { _ }) from the stack.
-            3) Push the handler (HANDLER_ n { catch'* }) to the stack.
-            4) Push the value (REF.EXN_ADDR a) to the stack.
-            5) Execute the instruction THROW_REF.
-        2. Else if catch_0 is some CATCH_REF, then:
-          a. Let (CATCH_REF x l) be catch_0.
-          b. Let val* be $exninst(z)[a].FIELDS.
-          c. If ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
-            1) Let [catch] :: catch'* be catch''*.
-            2) Pop the handler (HANDLER_ _ { _ }) from the stack.
-            3) Push the handler (HANDLER_ n { catch'* }) to the stack.
-            4) Push the value (REF.EXN_ADDR a) to the stack.
-            5) Execute the instruction THROW_REF.
-          d. Else:
-            1) Pop the handler (HANDLER_ _ { _ }) from the stack.
-            2) Push the values val* to the stack.
-            3) Push the value (REF.EXN_ADDR a) to the stack.
-            4) Execute the instruction (BR l).
-        3. Else if catch_0 is some CATCH_ALL, then:
-          a. Let (CATCH_ALL l) be catch_0.
-          b. Pop the handler (HANDLER_ _ { _ }) from the stack.
-          c. Execute the instruction (BR l).
-        4. Else if catch_0 is not CATCH_ALL_REF, then:
+      b) If catch_0 is some CATCH, then:
+        1. Let (CATCH x l) be catch_0.
+        2. If (a >= |$exninst(z)|), then:
           a. Let [catch] :: catch'* be catch''*.
           b. Pop the handler (HANDLER_ _ { _ }) from the stack.
           c. Push the handler (HANDLER_ n { catch'* }) to the stack.
           d. Push the value (REF.EXN_ADDR a) to the stack.
           e. Execute the instruction THROW_REF.
-        5. Else:
-          a. Let (CATCH_ALL_REF l) be catch_0.
+        3. Else if ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
+          a. Let [catch] :: catch'* be catch''*.
           b. Pop the handler (HANDLER_ _ { _ }) from the stack.
-          c. Push the value (REF.EXN_ADDR a) to the stack.
+          c. Push the handler (HANDLER_ n { catch'* }) to the stack.
+          d. Push the value (REF.EXN_ADDR a) to the stack.
+          e. Execute the instruction THROW_REF.
+        4. Else:
+          a. Let val* be $exninst(z)[a].FIELDS.
+          b. Pop the handler (HANDLER_ _ { _ }) from the stack.
+          c. Push the values val* to the stack.
           d. Execute the instruction (BR l).
-      c) Else if catch_0 is some CATCH_ALL, then:
+      c) Else if catch_0 is some CATCH_REF, then:
+        1. Let (CATCH_REF x l) be catch_0.
+        2. If (a >= |$exninst(z)|), then:
+          a. Let [catch] :: catch'* be catch''*.
+          b. Pop the handler (HANDLER_ _ { _ }) from the stack.
+          c. Push the handler (HANDLER_ n { catch'* }) to the stack.
+          d. Push the value (REF.EXN_ADDR a) to the stack.
+          e. Execute the instruction THROW_REF.
+        3. Else if ((x >= |$tagaddr(z)|) \/ ($exninst(z)[a].TAG =/= $tagaddr(z)[x])), then:
+          a. Let [catch] :: catch'* be catch''*.
+          b. Pop the handler (HANDLER_ _ { _ }) from the stack.
+          c. Push the handler (HANDLER_ n { catch'* }) to the stack.
+          d. Push the value (REF.EXN_ADDR a) to the stack.
+          e. Execute the instruction THROW_REF.
+        4. Else:
+          a. Let val* be $exninst(z)[a].FIELDS.
+          b. Pop the handler (HANDLER_ _ { _ }) from the stack.
+          c. Push the values val* to the stack.
+          d. Push the value (REF.EXN_ADDR a) to the stack.
+          e. Execute the instruction (BR l).
+      d) Else if catch_0 is some CATCH_ALL, then:
         1. Let (CATCH_ALL l) be catch_0.
         2. Pop the handler (HANDLER_ _ { _ }) from the stack.
         3. Execute the instruction (BR l).
-      d) Else if catch_0 is not CATCH_ALL_REF, then:
+      e) Else if catch_0 is not CATCH_ALL_REF, then:
         1. Let [catch] :: catch'* be catch''*.
         2. Pop the handler (HANDLER_ _ { _ }) from the stack.
         3. Push the handler (HANDLER_ n { catch'* }) to the stack.
         4. Push the value (REF.EXN_ADDR a) to the stack.
         5. Execute the instruction THROW_REF.
-      e) Else:
+      f) Else:
         1. Let (CATCH_ALL_REF l) be catch_0.
         2. Pop the handler (HANDLER_ _ { _ }) from the stack.
         3. Push the value (REF.EXN_ADDR a) to the stack.
@@ -29745,8 +29708,8 @@ Step_read/table.get x
 
 Step_read/table.size x
 1. Let z be the current state.
-2. Let (at lim rt) be $table(z, x).TYPE.
-3. Let n be |$table(z, x).REFS|.
+2. Let n be |$table(z, x).REFS|.
+3. Let (at lim rt) be $table(z, x).TYPE.
 4. Push the value (at.CONST n) to the stack.
 
 Step_read/table.fill x
@@ -29896,8 +29859,8 @@ Step_read/vload_lane V128 N x ao j
 
 Step_read/memory.size x
 1. Let z be the current state.
-2. Let at lim PAGE be $mem(z, x).TYPE.
-3. Let (n * (64 * $Ki())) be |$mem(z, x).BYTES|.
+2. Let (n * (64 * $Ki())) be |$mem(z, x).BYTES|.
+3. Let at lim PAGE be $mem(z, x).TYPE.
 4. Push the value (at.CONST n) to the stack.
 
 Step_read/memory.fill x
@@ -30319,20 +30282,19 @@ Step/store nt storeop_? x ao
 3. Pop the value (nt'.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type num is on the top of the stack.
 5. Pop the value (at.CONST i) from the stack.
-6. If storeop_? is not defined, then:
-  a. Assert: Due to validation, (nt' = nt).
-  b. If (((i + ao.OFFSET) + ($size(nt) / 8)) > |$mem(z, x).BYTES|), then:
+6. Assert: Due to validation, (nt = nt').
+7. If storeop_? is not defined, then:
+  a. If (((i + ao.OFFSET) + ($size(nt') / 8)) > |$mem(z, x).BYTES|), then:
     1) Trap.
-  c. Let b* be $nbytes_(nt, c).
-  d. Perform $with_mem(z, x, (i + ao.OFFSET), ($size(nt) / 8), b*).
-7. Else:
-  a. Assert: Due to validation, nt is addrtype.
+  b. Let b* be $nbytes_(nt', c).
+  c. Perform $with_mem(z, x, (i + ao.OFFSET), ($size(nt') / 8), b*).
+8. Else:
+  a. Assert: Due to validation, nt' is addrtype.
   b. Let ?(n) be storeop_?.
-  c. Assert: Due to validation, (nt' = nt).
-  d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, x).BYTES|), then:
+  c. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, x).BYTES|), then:
     1) Trap.
-  e. Let b* be $ibytes_(n, $wrap__($size(nt), n, c)).
-  f. Perform $with_mem(z, x, (i + ao.OFFSET), (n / 8), b*).
+  d. Let b* be $ibytes_(n, $wrap__($size(nt'), n, c)).
+  e. Perform $with_mem(z, x, (i + ao.OFFSET), (n / 8), b*).
 
 Step/vstore V128 x ao
 1. Let z be the current state.
@@ -30408,8 +30370,8 @@ Step/array.new_fixed x n
 3. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
 4. Let (mut? zt) be fieldtype_0.
 5. Assert: Due to validation, there are at least n values on the top of the stack.
-6. Pop the values val^n from the stack.
-7. Let a be |$arrayinst(z)|.
+6. Let a be |$arrayinst(z)|.
+7. Pop the values val^n from the stack.
 8. Let ai be { TYPE: $type(z, x); FIELDS: $packfield_(zt, val)^n }.
 9. Push the value (REF.ARRAY_ADDR a) to the stack.
 10. Perform $add_arrayinst(z, [ai]).
@@ -32182,11 +32144,11 @@ ivrelopsx_ Jnn X M $f_ sx v_1 v_2
 fvrelop_ Fnn X M $f_ v_1 v_2
 1. Let c_1* be $lanes_(Fnn X M, v_1).
 2. Let c_2* be $lanes_(Fnn X M, v_2).
-3. Let Inn be $isize^-1($fsize(Fnn)).
-4. Let c* be [].
-5. For each c_1 in c_1* and c_2 in c_2*, do:
+3. Let c* be [].
+4. For each c_1 in c_1* and c_2 in c_2*, do:
   a. Let c be $extend__(1, $sizenn(Fnn), S, $f_($sizenn(Fnn), c_1, c_2)).
   b. Append c to the c*.
+5. Let Inn be $isize^-1($fsize(Fnn)).
 6. Return $inv_lanes_(Inn X M, c*).
 
 ivshiftop_ Jnn X M $f_ v_1 i
@@ -32731,8 +32693,8 @@ alloctypes type''*
 1. If (type''* = []), then:
   a. Return [].
 2. Let type'* :: [type] be type''*.
-3. Let (TYPE rectype) be type.
-4. Let deftype'* be $alloctypes(type'*).
+3. Let deftype'* be $alloctypes(type'*).
+4. Let (TYPE rectype) be type.
 5. Let x be |deftype'*|.
 6. Let deftype* be $subst_all_deftypes($rolldt(x, rectype), deftype'*).
 7. Return deftype'* :: deftype*.
@@ -32880,43 +32842,43 @@ allocexports moduleinst export*
 
 allocmodule s module externaddr* val_G* ref_T* ref_E**
 1. Let (MODULE type* import* tag* global* mem* table* func* data* elem* start? export*) be module.
-2. Let ga_I* be $globalsxa(externaddr*).
-3. Let ma_I* be $memsxa(externaddr*).
-4. Let ta_I* be $tablesxa(externaddr*).
-5. Let fa_I* be $funcsxa(externaddr*).
-6. Let tagtype* be [].
-7. For each tag in tag*, do:
+2. Let tagtype* be [].
+3. For each tag in tag*, do:
   a. Let (TAG tagtype) be tag.
   b. Append tagtype to the tagtype*.
-8. Let globaltype* be [].
-9. For each global in global*, do:
+4. Let globaltype* be [].
+5. For each global in global*, do:
   a. Let (GLOBAL globaltype expr_G) be global.
   b. Append globaltype to the globaltype*.
-10. Let memtype* be [].
-11. For each mem in mem*, do:
+6. Let memtype* be [].
+7. For each mem in mem*, do:
   a. Let (MEMORY memtype) be mem.
   b. Append memtype to the memtype*.
-12. Let tabletype* be [].
-13. For each table in table*, do:
+8. Let tabletype* be [].
+9. For each table in table*, do:
   a. Let (TABLE tabletype expr_T) be table.
   b. Append tabletype to the tabletype*.
-14. Let expr_F* be [].
-15. Let local** be [].
-16. Let x* be [].
-17. For each func in func*, do:
+10. Let expr_F* be [].
+11. Let local** be [].
+12. Let x* be [].
+13. For each func in func*, do:
   a. Let (FUNC x local* expr_F) be func.
   b. Append expr_F to the expr_F*.
   c. Append local* to the local**.
   d. Append x to the x*.
-18. Let byte** be [].
-19. For each data in data*, do:
+14. Let byte** be [].
+15. For each data in data*, do:
   a. Let (DATA byte* datamode) be data.
   b. Append byte* to the byte**.
-20. Let aa_I* be $tagsxa(externaddr*).
-21. Let elemtype* be [].
-22. For each elem in elem*, do:
+16. Let elemtype* be [].
+17. For each elem in elem*, do:
   a. Let (ELEM elemtype expr_E* elemmode) be elem.
   b. Append elemtype to the elemtype*.
+18. Let aa_I* be $tagsxa(externaddr*).
+19. Let ga_I* be $globalsxa(externaddr*).
+20. Let ma_I* be $memsxa(externaddr*).
+21. Let ta_I* be $tablesxa(externaddr*).
+22. Let fa_I* be $funcsxa(externaddr*).
 23. Let dt* be $alloctypes(type*).
 24. Let fa* be (|s.FUNCS| + i_F)^(i_F<|func*|).
 25. Let aa* be [].
@@ -32939,14 +32901,14 @@ allocmodule s module externaddr* val_G* ref_T* ref_E**
 34. For each byte* in byte**, do:
   a. Let da be $allocdata(s, OK, byte*).
   b. Append da to the da*.
-35. Let xi* be [].
-36. For each export in export*, do:
-  a. Let xi be $allocexport({ TAGS: aa_I* :: aa*; GLOBALS: ga_I* :: ga*; MEMS: ma_I* :: ma*; TABLES: ta_I* :: ta*; FUNCS: fa_I* :: fa* }, export).
-  b. Append xi to the xi*.
-37. Let ea* be [].
-38. For each elemtype in elemtype* and ref_E* in ref_E**, do:
+35. Let ea* be [].
+36. For each elemtype in elemtype* and ref_E* in ref_E**, do:
   a. Let ea be $allocelem(s, $subst_all_reftype(elemtype, dt*), ref_E*).
   b. Append ea to the ea*.
+37. Let xi* be [].
+38. For each export in export*, do:
+  a. Let xi be $allocexport({ TAGS: aa_I* :: aa*; GLOBALS: ga_I* :: ga*; MEMS: ma_I* :: ma*; TABLES: ta_I* :: ta*; FUNCS: fa_I* :: fa* }, export).
+  b. Append xi to the xi*.
 39. Let moduleinst be { TYPES: dt*; TAGS: aa_I* :: aa*; GLOBALS: ga_I* :: ga*; MEMS: ma_I* :: ma*; TABLES: ta_I* :: ta*; FUNCS: fa_I* :: fa*; DATAS: da*; ELEMS: ea*; EXPORTS: xi* }.
 40. Let funcaddr_0* be [].
 41. For each expr_F in expr_F* and local* in local** and x in x*, do:
@@ -33004,9 +32966,9 @@ evalglobals z globaltype* expr''*
 
 instantiate s module externaddr*
 1. Let xt_I* -> xt_E* be $Module_ok(module).
-2. Let (MODULE type* import* tag* global* mem* table* func* data* elem* start? export*) be module.
-3. If not $Externaddr_ok(externaddr, xt_I)*, then:
+2. If not $Externaddr_ok(externaddr, xt_I)*, then:
   a. Fail.
+3. Let (MODULE type* import* tag* global* mem* table* func* data* elem* start? export*) be module.
 4. Let expr_G* be [].
 5. Let globaltype* be [].
 6. For each global in global*, do:
@@ -33022,16 +32984,16 @@ instantiate s module externaddr*
   a. Let (ELEM reftype expr_E* elemmode) be elem.
   b. Append expr_E* to the expr_E**.
 11. Let moduleinst_0 be { TYPES: $alloctypes(type*); GLOBALS: $globalsxa(externaddr*); FUNCS: $funcsxa(externaddr*) :: (|s.FUNCS| + i_F)^(i_F<|func*|) }.
-12. Let instr_D* be $concat_(`instr, $rundata_(i_D, data*[i_D])^(i_D<|data*|)).
-13. Let instr_E* be $concat_(`instr, $runelem_(i_E, elem*[i_E])^(i_E<|elem*|)).
-14. Let z be (s, { MODULE: moduleinst_0 }).
-15. Push the frame (FRAME_ 0 { $frame(z) }) to the stack.
-16. Let val_G* be $evalglobals(z, globaltype*, expr_G*).
-17. Let ref_T* be $evalexprs(z, expr_T*).
-18. Let ref_E** be $evalexprss(z, expr_E**).
-19. Pop the frame (FRAME_ 0 { f }) from the stack.
-20. Let (s, f) be z.
-21. Let moduleinst be $allocmodule(s, module, externaddr*, val_G*, ref_T*, ref_E**).
+12. Let z be (s, { MODULE: moduleinst_0 }).
+13. Push the frame (FRAME_ 0 { $frame(z) }) to the stack.
+14. Let val_G* be $evalglobals(z, globaltype*, expr_G*).
+15. Let ref_T* be $evalexprs(z, expr_T*).
+16. Let ref_E** be $evalexprss(z, expr_E**).
+17. Pop the frame (FRAME_ 0 { f }) from the stack.
+18. Let (s, f) be z.
+19. Let moduleinst be $allocmodule(s, module, externaddr*, val_G*, ref_T*, ref_E**).
+20. Let instr_D* be $concat_(`instr, $rundata_(i_D, data*[i_D])^(i_D<|data*|)).
+21. Let instr_E* be $concat_(`instr, $runelem_(i_E, elem*[i_E])^(i_E<|elem*|)).
 22. Push the frame (FRAME_ 0 { { MODULE: moduleinst } }) to the stack.
 23. Execute the sequence instr_E*.
 24. Execute the sequence instr_D*.

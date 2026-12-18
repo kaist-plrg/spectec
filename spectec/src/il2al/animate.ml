@@ -376,10 +376,94 @@ let choice_prem label x =
 
 let is_other = function {it = ElsePr; _} -> true | _ -> false
 
+(* A pop of one value, as in `is_pop` *)
+let is_pop_prem prem =
+  match prem.it with
+  | LetPr (_, {it = CallE (_, {it = ExpA {it = NumE (`Nat i); _}; _} :: _); note; _}, _) ->
+    Il.Print.string_of_typ note = "stackT" && Z.equal i Z.one
+  | _ -> false
+
+let is_multi_pop_prem prem =
+  match prem.it with
+  | LetPr (_, {it = CallE _; note; _}, _) ->
+    Il.Print.string_of_typ note = "stackT" && not (is_pop_prem prem)
+  | _ -> false
+
+(* Premises made by encode and unify to read the instruction and its operands *)
+let is_input_prem prem =
+  Set.exists (fun x ->
+    List.mem x Encode.input_vars
+    || String.starts_with ~prefix:"stack" x
+    || String.starts_with ~prefix:"__unify" x
+  ) (free_prem false prem).varid
+
+(* Take the premises in the order the spec writes them, if possible:
+   1. The input, whatever is ready, in this order: the pops of one value, the equalities made
+      by unify that can be checked, the destructurings, and the equalities that define a
+      variable, each from left to right.
+   2. The premises as written. Each one is a condition on known variables or defines its
+      unknown variables from known ones; one that is not ready waits until it is.
+   The pops of several values wait until the end, so that they stay behind the conditions.
+   None if some premise is never ready; Knuth's algorithm is used then. *)
+let in_order rows prems known_vars =
+  let indexed = List.mapi (fun i p -> (i, p)) prems in
+  let multi, indexed = List.partition (fun (_, p) -> is_multi_pop_prem p) indexed in
+  let input, written = List.partition (fun (_, p) -> is_input_prem p) indexed in
+  let pos (i, p) = (p.at.left.line, p.at.left.column, i) in
+  let input = List.stable_sort (fun a b -> compare (pos a) (pos b)) input in
+  let rows_of i = List.filter (fun (_, _, coverings) -> List.hd coverings = i) rows in
+  let take env (i, p) =
+    let unknown = diff (free_prem false p) env in
+    let defines r =
+      is_assign env r
+      && Set.subset unknown.varid (Set.of_list (targets r))
+      && Set.is_empty (Set.inter (Set.of_list (targets r)) env.varid)
+    in
+    match List.find_opt (is_tight env) (rows_of i) with
+    | Some r -> Some (env, unwrap r)
+    | None ->
+      List.find_opt defines (rows_of i)
+      |> Option.map (fun r -> (union env { empty with varid = Set.of_list (targets r) }, unwrap r))
+  in
+  let remove ip = List.filter (fun x -> x != ip) in
+  let rec take_first env = function
+    | [] -> None
+    | ip :: ips ->
+      (match take env ip with
+      | Some (env', p') -> Some (ip, env', p')
+      | None -> take_first env ips)
+  in
+  let rec read env acc = function
+    | [] -> Some (env, acc)
+    | todo ->
+      let is_let (_, p) = match p.it with LetPr _ -> true | _ -> false in
+      let is_cond (i, _) = List.exists (is_tight env) (rows_of i) in
+      let pops, others = List.partition (fun (_, p) -> is_pop_prem p) todo in
+      let lets, eqs = List.partition is_let others in
+      List.find_map (take_first env) [pops; List.filter is_cond eqs; lets; eqs]
+      |> Fun.flip Option.bind (fun (ip, env', p') -> read env' (p' :: acc) (remove ip todo))
+  in
+  let rec go env acc multi pending todo =
+    if multi = [] && pending = [] && todo = [] then Some (List.rev acc) else
+    match take_first env pending, todo with
+    | Some (ip, env', p'), _ -> go env' (p' :: acc) multi (remove ip pending) todo
+    | None, ip :: todo' ->
+      (match take env ip with
+      | Some (env', p') -> go env' (p' :: acc) multi pending todo'
+      | None -> go env acc multi (pending @ [ip]) todo')
+    | None, [] ->
+      take_first env multi
+      |> Fun.flip Option.bind (fun (ip, env', p') -> go env' (p' :: acc) (remove ip multi) pending [])
+  in
+  Option.bind (read known_vars [] input) (fun (env, acc) -> go env acc multi [] written)
+
 let animate_prems' known_vars prems =
   (* Set --otherwise prem to be the first prem (if any) *)
   let (other, non_other) = List.partition is_other prems in
   let rows, cols = build_matrix non_other known_vars in
+  match in_order rows non_other known_vars with
+  | Some prems' -> other @ prems'
+  | None ->
 
   (* 1. Run knuth *)
   best := (List.length cols + 1, []);
