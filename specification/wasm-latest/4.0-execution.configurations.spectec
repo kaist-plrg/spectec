@@ -354,6 +354,9 @@ syntax storeval =
 def $sharetype(memtype) : share
 def $sharetype(at lim sh PAGE) = sh
 
+def $memshare(state, memidx) : share
+def $memshare(z, x) = $sharetype($mem(z, x).TYPE)
+
 def $memlen_read(state, memidx) : action*
 def $memlen_read(z, x) = [(RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))]
   -- if $sharetype($mem(z, x).TYPE) = SHARED
