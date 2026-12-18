@@ -351,15 +351,9 @@ def $growmem(meminst, n) = meminst'
 syntax storeval = 
   | val | BYTES byte*
 
-def $sharetype(memtype) : share
-def $sharetype(at lim sh PAGE) = sh
-
-def $memshare(state, memidx) : share
-def $memshare(z, x) = $sharetype($mem(z, x).TYPE)
-
 def $memlen_read(state, memidx) : action*
 def $memlen_read(z, x) = [(RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)))]
-  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
 def $memlen_read(z, x) = eps
   -- otherwise
 
@@ -367,7 +361,7 @@ def $memlen_grow(state, memidx, nat) : action*
 def $memlen_grow(z, x, n) =
     (RMW ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|$mem(z, x).BYTES|)) (CONST I32 $(|$mem(z, x).BYTES| + $($(n * $($(64 * $Ki)))))))
     (WR SEQCST ((REGLEN $c_frame_mem_modules(z, x)) $(|$mem(z, x).BYTES|)) (BYTES (0x00)^$($(n * $($(64 * $Ki))))))
-  -- if $sharetype($mem(z, x).TYPE) = SHARED
+  -- if $mem(z, x).TYPE = addrtype limits SHARED PAGE
 def $memlen_grow(z, x, n) = eps
   -- otherwise
 
