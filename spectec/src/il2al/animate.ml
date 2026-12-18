@@ -134,6 +134,12 @@ let by_premise_order rows =
   let index (_, _, coverings) = List.hd coverings in
   List.stable_sort (fun r1 r2 -> compare (index r1) (index r2)) rows
 
+(* Assignments that become ready together keep the order in which the spec writes them:
+   the premises in order, and the operands of the instruction from left to right *)
+let by_source_order rows =
+  let pos (_, prem, coverings) = (prem.at.left.line, prem.at.left.column, List.hd coverings) in
+  List.stable_sort (fun r1 r2 -> compare (pos r1) (pos r2)) rows
+
 (* iteratively select pop, condition and assignment premises,
  * effectively sorting the premises as a result. *)
 let rec select_pops prems acc env fb =
@@ -181,7 +187,7 @@ and select_assign prems acc env fb =
       None
     | _ ->
       let cond_assigns, non_cond_assigns =
-        List.map unwrap assigns
+        List.map unwrap (by_source_order assigns)
         |> List.partition is_cond_assign
       in
       let assigns' = cond_assigns @ non_cond_assigns in
