@@ -149,6 +149,34 @@ let has_branch = List.exists (fun i ->
 let to_branch = function
   | [ { it = IfI (c, il, []); _ } ] -> (Some c, il)
   | il -> (None, il)
+(* Merge the blocks of the rules of one instruction. Rules that apply under the same
+   conditions, with no further condition, overlap: the choice among them is nondeterministic.
+   ex) [If c {A}; If c {B}; If d {C}]  ->  [If c {Either A or B}; If d {C}] *)
+let rec merge_rule_blocks blocks =
+  if List.length (List.filter (fun b -> not (has_branch b)) blocks) >= 2 then
+    [ eitherI (List.map to_branch blocks) ]
+  else
+    let rec common = function
+      | (i :: is) :: bs when List.for_all (function i' :: _ -> Al.Eq.eq_instr i i' | [] -> false) bs ->
+        let head, tails = common (is :: List.map List.tl bs) in
+        i :: head, tails
+      | bs -> [], bs
+    in
+    let head, tails = common blocks in
+    let guarded = function [ { it = IfI (c, body, []); _ } ] -> Some (c, body) | _ -> None in
+    let guards = List.filter_map guarded tails in
+    let add groups (c, body) =
+      if List.exists (fun (c', _) -> Al.Eq.eq_expr c c') groups then
+        List.map (fun (c', bodies) -> if Al.Eq.eq_expr c c' then (c', bodies @ [ body ]) else (c', bodies)) groups
+      else groups @ [ (c, [ body ]) ]
+    in
+    let groups = List.fold_left add [] guards in
+    if List.length blocks >= 2 && List.length guards = List.length tails
+      && List.exists (fun (_, bodies) -> List.length bodies >= 2) groups then
+      head @ Transpile.merge_blocks
+        (List.map (fun (c, bodies) -> [ ifI (c, merge_rule_blocks bodies, []) ~at:c.at ]) groups)
+    else Transpile.merge_blocks blocks
+
 let is_winstr_prem = is_let_prem_with_rhs_type "inputT"
 
 let lhs_of_prem pr =
@@ -1182,14 +1210,7 @@ let rec translate_rgroup' (rule: rule_def) =
       let winstr = extract_winstr (List.hd subgroup) rule.at in
       let inner_pop_instrs = translate_context_winstr winstr in
       let blocks = List.map translate_reduction subgroup in
-      let instrs =
-        match blocks with
-        (* Two rules apply unconditionally, so the choice among the rules is nondeterministic *)
-        | _ when List.length (List.filter (fun b -> not (has_branch b)) blocks) >= 2 ->
-          [ eitherI (List.map to_branch blocks) ]
-        | _ -> Transpile.merge_blocks blocks
-      in
-      k, inner_pop_instrs @ instrs
+      k, inner_pop_instrs @ merge_rule_blocks blocks
     (* Context case *)
     | Some _ ->
       let pops, u_group = extract_pops subgroup in
