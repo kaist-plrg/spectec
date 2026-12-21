@@ -134,6 +134,29 @@ let simplify_var_name algo =
   |> group_by_prefix
   |> List.fold_left rewrite_var_group algo
 
+(* Rename a name made for a pattern to its base name if that is not taken:
+   `Let addrtype limits share_0 PAGE be mi.TYPE`  ->  `... share PAGE ...` *)
+let simplify_lhs_var_name algo =
+  let vars = Al.Free.free_algo algo in
+  (* Only plain names: the names inside iterations are not renamed by `replace_name` *)
+  let base x =
+    match String.rindex_opt x '_' with
+    | Some i when i > 0 && i < String.length x - 1
+        && String.for_all (fun c -> '0' <= c && c <= '9') (String.sub x (i + 1) (String.length x - i - 1)) ->
+      Some (String.sub x 0 i)
+    | _ -> None
+  in
+  let candidates =
+    Al.Free.IdSet.elements vars
+    |> List.filter (Hashtbl.mem lhs_var_names)
+    |> List.filter_map (fun x -> Option.map (fun b -> (x, b)) (base x))
+  in
+  let taken b = Al.Free.IdSet.exists (fun v -> get_prefix v = get_prefix b) vars in
+  let unique b = List.length (List.filter (fun (_, b') -> get_prefix b' = get_prefix b) candidates) = 1 in
+  List.fold_left (fun algo (x, b) ->
+    if not (taken b) && unique b then replace_name x b algo else algo
+  ) algo candidates
+
 let postprocess (al: Al.Ast.algorithm list) : Al.Ast.algorithm list =
   al
   |> List.map Transpile.remove_state

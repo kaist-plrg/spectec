@@ -303,6 +303,10 @@ let rec remove_dimension (var: string) : string =
     |> remove_dimension
   else var
 
+(* Names made for the parts of a pattern that are not names, e.g. `share_0` for `SHARED`,
+   in the algorithm being translated *)
+let lhs_var_names : (string, unit) Hashtbl.t = Hashtbl.create 16
+
 let introduce_fresh_variable
     ?(prefix: string option)
     (idset: Al.Free.IdSet.t)

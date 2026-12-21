@@ -933,7 +933,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Assert: Due to validation, a value of number type :math:`t` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c)` from the stack.
 
 #. Assert: Due to validation, a value of number type :math:`\mathsf{i{\scriptstyle 32}}` is on the top of the stack.
 
@@ -956,7 +956,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Assert: Due to validation, a value of number type :math:`{\mathsf{i}}{n}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c)` from the stack.
 
 #. Assert: Due to validation, a value of number type :math:`\mathsf{i{\scriptstyle 32}}` is on the top of the stack.
 
@@ -1180,7 +1180,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`t` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{unop}}}{{}_{t}}{(c_1)}` is empty, then:
 
@@ -1197,11 +1197,11 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`t` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c_2)` from the stack.
 
 #. Assert: Due to validation, a num is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{binop}}}{{}_{t}}{(c_1, c_2)}` is empty, then:
 
@@ -1218,7 +1218,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`t` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. Let :math:`c` be :math:`{{\mathit{testop}}}{{}_{t}}{(c_1)}`.
 
@@ -1231,11 +1231,11 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`t` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c_2)` from the stack.
 
 #. Assert: Due to validation, a num is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. Let :math:`c` be :math:`{{\mathit{relop}}}{{}_{t}}{(c_1, c_2)}`.
 
@@ -1248,7 +1248,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`t_1` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{valtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{valtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{cvtop}}}{{}_{t_1, t_2}}{(c_1)}` is empty, then:
 
@@ -1419,9 +1419,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Assert: Due to validation, :math:`t` is :math:`{\mathsf{i}}{n}`.
 
-   #. Let :math:`{\mathit{loadop}}_0` be :math:`{{\mathit{loadop}}^?}`.
+   #. Let :math:`{\mathit{loadop}}` be :math:`{{\mathit{loadop}}^?}`.
 
-   #. Let :math:`{n}{\mathsf{\_}}{{\mathit{sx}}}` be the destructuring of :math:`{\mathit{loadop}}_0`.
+   #. Let :math:`{n}{\mathsf{\_}}{{\mathit{sx}}}` be the destructuring of :math:`{\mathit{loadop}}`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
@@ -3490,7 +3490,7 @@ Step_read/load-pack-* Inn ?(n _ sx) ao
 Step/store-num-* t ?() ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type t is on the top of the stack.
-3. Pop the value (valtype_0.CONST c) from the stack.
+3. Pop the value (valtype.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
 6. If (((i + ao.OFFSET) + ($size(t) / 8)) > |$mem(z, 0).BYTES|), then:
@@ -3501,7 +3501,7 @@ Step/store-num-* t ?() ao
 Step/store-pack-* Inn ?(n) ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type Inn is on the top of the stack.
-3. Pop the value (valtype_0.CONST c) from the stack.
+3. Pop the value (valtype.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
 6. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
@@ -3604,7 +3604,7 @@ Step_pure/return
 
 Step_pure/unop t unop
 1. Assert: Due to validation, a value of value type t is on the top of the stack.
-2. Pop the value (valtype_0.CONST c_1) from the stack.
+2. Pop the value (valtype.CONST c_1) from the stack.
 3. If (|$unop_(t, unop, c_1)| <= 0), then:
   a. Trap.
 4. Let c be an element of $unop_(t, unop, c_1).
@@ -3612,9 +3612,9 @@ Step_pure/unop t unop
 
 Step_pure/binop t binop
 1. Assert: Due to validation, a value of value type t is on the top of the stack.
-2. Pop the value (valtype_0.CONST c_2) from the stack.
+2. Pop the value (valtype.CONST c_2) from the stack.
 3. Assert: Due to validation, a value of value type num is on the top of the stack.
-4. Pop the value (valtype_0.CONST c_1) from the stack.
+4. Pop the value (valtype.CONST c_1) from the stack.
 5. If (|$binop_(t, binop, c_1, c_2)| <= 0), then:
   a. Trap.
 6. Let c be an element of $binop_(t, binop, c_1, c_2).
@@ -3622,21 +3622,21 @@ Step_pure/binop t binop
 
 Step_pure/testop t testop
 1. Assert: Due to validation, a value of value type t is on the top of the stack.
-2. Pop the value (valtype_0.CONST c_1) from the stack.
+2. Pop the value (valtype.CONST c_1) from the stack.
 3. Let c be $testop_(t, testop, c_1).
 4. Push the value (I32.CONST c) to the stack.
 
 Step_pure/relop t relop
 1. Assert: Due to validation, a value of value type t is on the top of the stack.
-2. Pop the value (valtype_0.CONST c_2) from the stack.
+2. Pop the value (valtype.CONST c_2) from the stack.
 3. Assert: Due to validation, a value of value type num is on the top of the stack.
-4. Pop the value (valtype_0.CONST c_1) from the stack.
+4. Pop the value (valtype.CONST c_1) from the stack.
 5. Let c be $relop_(t, relop, c_1, c_2).
 6. Push the value (I32.CONST c) to the stack.
 
 Step_pure/cvtop t_2 t_1 cvtop
 1. Assert: Due to validation, a value of value type t_1 is on the top of the stack.
-2. Pop the value (valtype_0.CONST c_1) from the stack.
+2. Pop the value (valtype.CONST c_1) from the stack.
 3. If (|$cvtop__(t_1, t_2, cvtop, c_1)| <= 0), then:
   a. Trap.
 4. Let c be an element of $cvtop__(t_1, t_2, cvtop, c_1).
@@ -3713,8 +3713,8 @@ Step_read/load t loadop_? ao
   c. Push the value (t.CONST c) to the stack.
 5. Else:
   a. Assert: Due to validation, t is Inn.
-  b. Let ?(loadop_0) be loadop_?.
-  c. Let n _ sx be loadop_0.
+  b. Let ?(loadop) be loadop_?.
+  c. Let n _ sx be loadop.
   d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
   e. Let c be $ibytes__1^-1(n, $mem(z, 0).BYTES[(i + ao.OFFSET) : (n / 8)]).
@@ -6128,7 +6128,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c)` from the stack.
 
 #. Assert: Due to validation, a value of number type :math:`\mathsf{i{\scriptstyle 32}}` is on the top of the stack.
 
@@ -6151,7 +6151,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Assert: Due to validation, a value of number type :math:`{\mathsf{i}}{n}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c)` from the stack.
 
 #. Assert: Due to validation, a value of number type :math:`\mathsf{i{\scriptstyle 32}}` is on the top of the stack.
 
@@ -6375,7 +6375,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{unop}}}{{}_{{\mathit{nt}}}}{(c_1)}` is empty, then:
 
@@ -6392,11 +6392,11 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_2)` from the stack.
 
 #. Assert: Due to validation, a number is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{binop}}}{{}_{{\mathit{nt}}}}{(c_1, c_2)}` is empty, then:
 
@@ -6413,7 +6413,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. Let :math:`c` be :math:`{{\mathit{testop}}}{{}_{{\mathit{nt}}}}{(c_1)}`.
 
@@ -6426,11 +6426,11 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_2)` from the stack.
 
 #. Assert: Due to validation, a number is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. Let :math:`c` be :math:`{{\mathit{relop}}}{{}_{{\mathit{nt}}}}{(c_1, c_2)}`.
 
@@ -6443,7 +6443,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}_1` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{cvtop}}}{{}_{{\mathit{nt}}_1, {\mathit{nt}}_2}}{(c_1)}` is empty, then:
 
@@ -6697,9 +6697,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a number is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
-#. Assert: Due to validation, :math:`{\mathit{numtype}}_0 = {\mathrm{unpack}}({\mathsf{i}}{n})`.
+#. Assert: Due to validation, :math:`{\mathit{numtype}} = {\mathrm{unpack}}({\mathsf{i}}{n})`.
 
 #. Let :math:`c` be :math:`{{\mathrm{inv}}_{{\mathit{lanes}}}}_{{{\mathsf{i}}{n}}{\mathsf{x}}{N}}({{{\mathrm{pack}}}_{{\mathsf{i}}{n}}(c_1)^{N}})`.
 
@@ -6743,9 +6743,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 1. Assert: Due to validation, a number is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_2)` from the stack.
 
-#. Assert: Due to validation, :math:`{\mathit{numtype}}_0 = {\mathrm{unpack}}({\mathsf{i}}{n})`.
+#. Assert: Due to validation, :math:`{\mathit{numtype}} = {\mathrm{unpack}}({\mathsf{i}}{n})`.
 
 #. Assert: Due to validation, a value of vector type :math:`\mathsf{v{\scriptstyle 128}}` is on the top of the stack.
 
@@ -7234,9 +7234,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Assert: Due to validation, :math:`{\mathit{nt}}` is :math:`{\mathsf{i}}{n}`.
 
-   #. Let :math:`{\mathit{loadop}}_0` be :math:`{{\mathit{loadop}}^?}`.
+   #. Let :math:`{\mathit{loadop}}` be :math:`{{\mathit{loadop}}^?}`.
 
-   #. Let :math:`{n}{\mathsf{\_}}{{\mathit{sx}}}` be the destructuring of :math:`{\mathit{loadop}}_0`.
+   #. Let :math:`{n}{\mathsf{\_}}{{\mathit{sx}}}` be the destructuring of :math:`{\mathit{loadop}}`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[0]{.}\mathsf{bytes}|}`, then:
 
@@ -10506,9 +10506,9 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
 #. Assert: :math:`{\mathit{datamode}}` is some :math:`\mathsf{active}~{\mathit{memidx}}~{\mathit{expr}}`.
 
-#. Let :math:`(\mathsf{active}~{\mathit{memidx}}_0~{{\mathit{instr}}^\ast})` be the destructuring of :math:`{\mathit{datamode}}`.
+#. Let :math:`(\mathsf{active}~{\mathit{memidx}}~{{\mathit{instr}}^\ast})` be the destructuring of :math:`{\mathit{datamode}}`.
 
-#. Assert: Due to validation, :math:`{\mathit{memidx}}_0 = 0`.
+#. Assert: Due to validation, :math:`{\mathit{memidx}} = 0`.
 
 #. Let :math:`n` be the length of :math:`{{\mathit{byte}}^\ast}`.
 
@@ -11519,7 +11519,7 @@ Step_read/memory.init-trap-* x
 Step/store-num-* nt ?() ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type nt is on the top of the stack.
-3. Pop the value (numtype_0.CONST c) from the stack.
+3. Pop the value (numtype.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
 6. If (((i + ao.OFFSET) + ($size(nt) / 8)) > |$mem(z, 0).BYTES|), then:
@@ -11530,7 +11530,7 @@ Step/store-num-* nt ?() ao
 Step/store-pack-* Inn ?(n) ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type Inn is on the top of the stack.
-3. Pop the value (numtype_0.CONST c) from the stack.
+3. Pop the value (numtype.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
 6. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
@@ -11633,7 +11633,7 @@ Step_pure/return
 
 Step_pure/unop nt unop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
+2. Pop the value (numtype.CONST c_1) from the stack.
 3. If (|$unop_(nt, unop, c_1)| <= 0), then:
   a. Trap.
 4. Let c be an element of $unop_(nt, unop, c_1).
@@ -11641,9 +11641,9 @@ Step_pure/unop nt unop
 
 Step_pure/binop nt binop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_2) from the stack.
+2. Pop the value (numtype.CONST c_2) from the stack.
 3. Assert: Due to validation, a value of value type num is on the top of the stack.
-4. Pop the value (numtype_0.CONST c_1) from the stack.
+4. Pop the value (numtype.CONST c_1) from the stack.
 5. If (|$binop_(nt, binop, c_1, c_2)| <= 0), then:
   a. Trap.
 6. Let c be an element of $binop_(nt, binop, c_1, c_2).
@@ -11651,21 +11651,21 @@ Step_pure/binop nt binop
 
 Step_pure/testop nt testop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
+2. Pop the value (numtype.CONST c_1) from the stack.
 3. Let c be $testop_(nt, testop, c_1).
 4. Push the value (I32.CONST c) to the stack.
 
 Step_pure/relop nt relop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_2) from the stack.
+2. Pop the value (numtype.CONST c_2) from the stack.
 3. Assert: Due to validation, a value of value type num is on the top of the stack.
-4. Pop the value (numtype_0.CONST c_1) from the stack.
+4. Pop the value (numtype.CONST c_1) from the stack.
 5. Let c be $relop_(nt, relop, c_1, c_2).
 6. Push the value (I32.CONST c) to the stack.
 
 Step_pure/cvtop nt_2 nt_1 cvtop
 1. Assert: Due to validation, a value of value type nt_1 is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
+2. Pop the value (numtype.CONST c_1) from the stack.
 3. If (|$cvtop__(nt_1, nt_2, cvtop, c_1)| <= 0), then:
   a. Trap.
 4. Let c be an element of $cvtop__(nt_1, nt_2, cvtop, c_1).
@@ -11785,8 +11785,8 @@ Step_pure/vshuffle Pnn X N i*
 
 Step_pure/vsplat Lnn X N
 1. Assert: Due to validation, a value of value type num is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
-3. Assert: Due to validation, (numtype_0 = $unpack(Lnn)).
+2. Pop the value (numtype.CONST c_1) from the stack.
+3. Assert: Due to validation, (numtype = $unpack(Lnn)).
 4. Let c be $inv_lanes_(Lnn X N, $packnum_(Lnn, c_1)^N).
 5. Push the value (V128.CONST c) to the stack.
 
@@ -11807,8 +11807,8 @@ Step_pure/vextract_lane lanetype X N sx'? i
 
 Step_pure/vreplace_lane Lnn X N i
 1. Assert: Due to validation, a value of value type num is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_2) from the stack.
-3. Assert: Due to validation, (numtype_0 = $unpack(Lnn)).
+2. Pop the value (numtype.CONST c_2) from the stack.
+3. Assert: Due to validation, (numtype = $unpack(Lnn)).
 4. Assert: Due to validation, a value of value type V128 is on the top of the stack.
 5. Pop the value (V128.CONST c_1) from the stack.
 6. Let c be $inv_lanes_(Lnn X N, $lanes_(Lnn X N, c_1) with [i] replaced by $packnum_(Lnn, c_2)).
@@ -12039,8 +12039,8 @@ Step_read/load nt loadop_? ao
   c. Push the value (nt.CONST c) to the stack.
 5. Else:
   a. Assert: Due to validation, nt is Inn.
-  b. Let ?(loadop_0) be loadop_?.
-  c. Let n _ sx be loadop_0.
+  b. Let ?(loadop) be loadop_?.
+  c. Let n _ sx be loadop.
   d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, 0).BYTES|), then:
     1) Trap.
   e. Let c be $ibytes__1^-1(n, $mem(z, 0).BYTES[(i + ao.OFFSET) : (n / 8)]).
@@ -13594,8 +13594,8 @@ rundata (DATA byte* datamode) i
 1. If (datamode = PASSIVE), then:
   a. Return [].
 2. Assert: Due to validation, datamode is some ACTIVE.
-3. Let (ACTIVE memidx_0 instr*) be datamode.
-4. Assert: Due to validation, (memidx_0 = 0).
+3. Let (ACTIVE memidx instr*) be datamode.
+4. Assert: Due to validation, (memidx = 0).
 5. Let n be |byte*|.
 6. Return instr* :: [(I32.CONST 0), (I32.CONST n), (MEMORY.INIT i), (DATA.DROP i)].
 
@@ -18076,7 +18076,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c)` from the stack.
 
 #. Assert: Due to validation, a number value is on the top of the stack.
 
@@ -18099,7 +18099,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, a value of number type :math:`{\mathsf{i}}{N}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c)` from the stack.
 
 #. Assert: Due to validation, a number value is on the top of the stack.
 
@@ -18569,7 +18569,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{unop}}}{{}_{{\mathit{nt}}}(c_1)}` is empty, then:
 
@@ -18586,11 +18586,11 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_2)` from the stack.
 
 #. Assert: Due to validation, a number value is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{binop}}}{{}_{{\mathit{nt}}}(c_1, c_2)}` is empty, then:
 
@@ -18607,7 +18607,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. Let :math:`c` be :math:`{{\mathit{testop}}}{{}_{{\mathit{nt}}}(c_1)}`.
 
@@ -18620,11 +18620,11 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_2)` from the stack.
 
 #. Assert: Due to validation, a number value is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. Let :math:`c` be :math:`{{\mathit{relop}}}{{}_{{\mathit{nt}}}(c_1, c_2)}`.
 
@@ -18637,7 +18637,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Assert: Due to validation, a value of number type :math:`{\mathit{nt}}_1` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
 #. If :math:`{{\mathit{cvtop}}}{{}_{{\mathit{nt}}_1, {\mathit{nt}}_2}(c_1)}` is empty, then:
 
@@ -18883,9 +18883,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Assert: Due to validation, a number value is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_1)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_1)` from the stack.
 
-#. Assert: Due to validation, :math:`{\mathit{numtype}}_0 = {\mathrm{unpack}}({\mathsf{i}}{N})`.
+#. Assert: Due to validation, :math:`{\mathit{numtype}} = {\mathrm{unpack}}({\mathsf{i}}{N})`.
 
 #. Let :math:`c` be :math:`{{{{\mathrm{lanes}}}_{{{\mathsf{i}}{N}}{\mathsf{x}}{M}}^{{-1}}}}{({{{\mathrm{pack}}}_{{\mathsf{i}}{N}}(c_1)^{M}})}`.
 
@@ -18929,9 +18929,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 1. Assert: Due to validation, a number value is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~c_2)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~c_2)` from the stack.
 
-#. Assert: Due to validation, :math:`{\mathit{numtype}}_0 = {\mathrm{unpack}}({\mathsf{i}}{N})`.
+#. Assert: Due to validation, :math:`{\mathit{numtype}} = {\mathrm{unpack}}({\mathsf{i}}{N})`.
 
 #. Assert: Due to validation, a value of vector type :math:`\mathsf{v{\scriptstyle 128}}` is on the top of the stack.
 
@@ -19549,7 +19549,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, a value of number type :math:`{\mathit{at}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~i)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~i)` from the stack.
 
 #. If :math:`i + n > {|z{.}\mathsf{tables}{}[x]{.}\mathsf{refs}|}`, then:
 
@@ -19714,9 +19714,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Assert: Due to validation, :math:`{\mathit{nt}}` is address type.
 
-   #. Let :math:`{\mathit{loadop}}_0` be :math:`{{\mathit{loadop}}^?}`.
+   #. Let :math:`{\mathit{loadop}}` be :math:`{{\mathit{loadop}}^?}`.
 
-   #. Let :math:`{n}{\mathsf{\_}}{{\mathit{sx}}}` be the destructuring of :math:`{\mathit{loadop}}_0`.
+   #. Let :math:`{n}{\mathsf{\_}}{{\mathit{sx}}}` be the destructuring of :math:`{\mathit{loadop}}`.
 
    #. If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + n / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
@@ -19749,11 +19749,11 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Else:
 
-   a. Let :math:`{\mathit{vloadop}}_0` be :math:`{{\mathit{vloadop}}^?}`.
+   a. Let :math:`{\mathit{vloadop}}` be :math:`{{\mathit{vloadop}}^?}`.
 
-   #. If :math:`{\mathit{vloadop}}_0` is some :math:`{{\mathit{sz}}}{\mathsf{x}}{M}{\mathsf{\_}}{{\mathit{sx}}}`, then:
+   #. If :math:`{\mathit{vloadop}}` is some :math:`{{\mathit{sz}}}{\mathsf{x}}{M}{\mathsf{\_}}{{\mathit{sx}}}`, then:
 
-      1) Let :math:`({M}{\mathsf{x}}{K}{\mathsf{\_}}{{\mathit{sx}}})` be the destructuring of :math:`{\mathit{vloadop}}_0`.
+      1) Let :math:`({M}{\mathsf{x}}{K}{\mathsf{\_}}{{\mathit{sx}}})` be the destructuring of :math:`{\mathit{vloadop}}`.
 
       #) If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + M \cdot K / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
@@ -19767,9 +19767,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
       #) Push the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c)` to the stack.
 
-   #. If :math:`{\mathit{vloadop}}_0` is some :math:`{{\mathit{sz}}}{\mathsf{\_}}{\mathsf{splat}}`, then:
+   #. If :math:`{\mathit{vloadop}}` is some :math:`{{\mathit{sz}}}{\mathsf{\_}}{\mathsf{splat}}`, then:
 
-      1) Let :math:`({N}{\mathsf{\_}}{\mathsf{splat}})` be the destructuring of :math:`{\mathit{vloadop}}_0`.
+      1) Let :math:`({N}{\mathsf{\_}}{\mathsf{splat}})` be the destructuring of :math:`{\mathit{vloadop}}`.
 
       #) If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + N / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
@@ -19785,9 +19785,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
       #) Push the value :math:`(\mathsf{v{\scriptstyle 128}}{.}\mathsf{const}~c)` to the stack.
 
-   #. If :math:`{\mathit{vloadop}}_0` is some :math:`{{\mathit{sz}}}{\mathsf{\_}}{\mathsf{zero}}`, then:
+   #. If :math:`{\mathit{vloadop}}` is some :math:`{{\mathit{sz}}}{\mathsf{\_}}{\mathsf{zero}}`, then:
 
-      1) Let :math:`({N}{\mathsf{\_}}{\mathsf{zero}})` be the destructuring of :math:`{\mathit{vloadop}}_0`.
+      1) Let :math:`({N}{\mathsf{\_}}{\mathsf{zero}})` be the destructuring of :math:`{\mathit{vloadop}}`.
 
       #) If :math:`i + {\mathit{ao}}{.}\mathsf{offset} + N / 8 > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
@@ -19858,7 +19858,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, a value of number type :math:`{\mathit{at}}` is on the top of the stack.
 
-#. Pop the value :math:`({\mathit{numtype}}_0{.}\mathsf{const}~i)` from the stack.
+#. Pop the value :math:`({\mathit{numtype}}{.}\mathsf{const}~i)` from the stack.
 
 #. If :math:`i + n > {|z{.}\mathsf{mems}{}[x]{.}\mathsf{bytes}|}`, then:
 
@@ -20065,9 +20065,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{struct}~{\mathit{list}}({\mathit{fieldtype}})`.
 
-#. Let :math:`(\mathsf{struct}~{\mathit{list}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{struct}~{\mathit{list}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^\ast}` be :math:`{\mathit{list}}_0`.
+#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^\ast}` be :math:`{\mathit{list}}`.
 
 #. Assert: Due to validation, for all :math:`{\mathit{zt}}` in :math:`{{\mathit{zt}}^\ast}`, :math:`{{\mathrm{default}}}_{{\mathrm{unpack}}({\mathit{zt}})}` is defined.
 
@@ -20110,9 +20110,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{struct}~{\mathit{list}}({\mathit{fieldtype}})`.
 
-#. Let :math:`(\mathsf{struct}~{\mathit{list}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{struct}~{\mathit{list}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^\ast}` be :math:`{\mathit{list}}_0`.
+#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^\ast}` be :math:`{\mathit{list}}`.
 
 #. Assert: Due to validation, :math:`i < {|{{\mathit{zt}}^\ast}|}`.
 
@@ -20131,9 +20131,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{array}~{\mathit{fieldtype}}`.
 
-#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
+#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}`.
 
 #. Assert: Due to validation, :math:`{{\mathrm{default}}}_{{\mathrm{unpack}}({\mathit{zt}})}` is defined.
 
@@ -20185,9 +20185,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{array}~{\mathit{fieldtype}}`.
 
-#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
+#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}`.
 
 #. If :math:`i + n \cdot {|{\mathit{zt}}|} / 8 > {|z{.}\mathsf{datas}{}[y]{.}\mathsf{bytes}|}`, then:
 
@@ -20232,9 +20232,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{array}~{\mathit{fieldtype}}`.
 
-#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
+#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}`.
 
 #. Push the value :math:`{{{{\mathrm{unpack}}}_{{\mathit{zt}}}^{{{\mathit{sx}}^?}}}}{(z{.}\mathsf{arrays}{}[a]{.}\mathsf{fields}{}[i])}` to the stack.
 
@@ -20387,9 +20387,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
          a) Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x_2]` is some :math:`\mathsf{array}~{\mathit{fieldtype}}`.
 
-         #) Let :math:`(\mathsf{array}~{\mathit{fieldtype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x_2]`.
+         #) Let :math:`(\mathsf{array}~{\mathit{fieldtype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x_2]`.
 
-         #) Let :math:`({\mathsf{mut}^?}~{\mathit{zt}}_2)` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
+         #) Let :math:`({\mathsf{mut}^?}~{\mathit{zt}}_2)` be the destructuring of :math:`{\mathit{fieldtype}}`.
 
          #) Let :math:`{{\mathit{sx}}^?}` be :math:`{\mathrm{sx}}({\mathit{zt}}_2)`.
 
@@ -20541,9 +20541,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. If the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{array}~{\mathit{fieldtype}}`, then:
 
-   a. Let :math:`(\mathsf{array}~{\mathit{fieldtype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+   a. Let :math:`(\mathsf{array}~{\mathit{fieldtype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-   #. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
+   #. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}`.
 
    #. If :math:`j + n \cdot {|{\mathit{zt}}|} / 8 > {|z{.}\mathsf{datas}{}[y]{.}\mathsf{bytes}|}`, then:
 
@@ -20590,9 +20590,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{tags}{}[x]{.}\mathsf{type}` is some :math:`\mathsf{func}~{\mathit{resulttype}} \rightarrow {\mathit{resulttype}}`.
 
-#. Let :math:`(\mathsf{func}~{t^{n}}~\rightarrow~{\mathit{resulttype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{tags}{}[x]{.}\mathsf{type}`.
+#. Let :math:`(\mathsf{func}~{t^{n}}~\rightarrow~{\mathit{resulttype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{tags}{}[x]{.}\mathsf{type}`.
 
-#. Assert: Due to validation, :math:`{\mathit{resulttype}}_0 = \epsilon`.
+#. Assert: Due to validation, :math:`{\mathit{resulttype}} = \epsilon`.
 
 #. Assert: Due to validation, there are at least :math:`n` values on the top of the stack.
 
@@ -20825,9 +20825,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{struct}~{\mathit{list}}({\mathit{fieldtype}})`.
 
-#. Let :math:`(\mathsf{struct}~{\mathit{list}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{struct}~{\mathit{list}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^{n}}` be :math:`{\mathit{list}}_0`.
+#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^{n}}` be :math:`{\mathit{list}}`.
 
 #. Assert: Due to validation, there are at least :math:`n` values on the top of the stack.
 
@@ -20866,9 +20866,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{struct}~{\mathit{list}}({\mathit{fieldtype}})`.
 
-#. Let :math:`(\mathsf{struct}~{\mathit{list}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{struct}~{\mathit{list}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^\ast}` be :math:`{\mathit{list}}_0`.
+#. Let :math:`{({\mathsf{mut}^?}~{\mathit{zt}})^\ast}` be :math:`{\mathit{list}}`.
 
 #. Assert: Due to validation, :math:`i < {|{{\mathit{zt}}^\ast}|}`.
 
@@ -20883,9 +20883,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{array}~{\mathit{fieldtype}}`.
 
-#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
+#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}`.
 
 #. Assert: Due to validation, there are at least :math:`n` values on the top of the stack.
 
@@ -20932,9 +20932,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
 #. Assert: Due to validation, the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]` is some :math:`\mathsf{array}~{\mathit{fieldtype}}`.
 
-#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}}_0)` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
+#. Let :math:`(\mathsf{array}~{\mathit{fieldtype}})` be the destructuring of the :ref:`expansion <aux-expand-deftype>` of :math:`z{.}\mathsf{types}{}[x]`.
 
-#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}_0`.
+#. Let :math:`({\mathsf{mut}^?}~{\mathit{zt}})` be the destructuring of :math:`{\mathit{fieldtype}}`.
 
 #. Replace :math:`z{.}\mathsf{arrays}{}[a]{.}\mathsf{fields}{}[i]` with :math:`{{\mathrm{pack}}}_{{\mathit{zt}}}({\mathit{val}})`.
 
@@ -25358,9 +25358,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Fail.
 
-#. Let :math:`({\mathit{numtype}}_0{.}\mathsf{const}~i)` be the destructuring of :math:`{\mathit{val}}`.
+#. Let :math:`({\mathit{numtype}}{.}\mathsf{const}~i)` be the destructuring of :math:`{\mathit{val}}`.
 
-#. If :math:`{\mathit{numtype}}_0 = \mathsf{i{\scriptstyle 32}}`, then:
+#. If :math:`{\mathit{numtype}} = \mathsf{i{\scriptstyle 32}}`, then:
 
    a. Return :math:`({\mathit{storagetype}}{.}\mathsf{pack}~{{\mathrm{wrap}}}_{32, {|{\mathit{storagetype}}|}}(i))`.
 
@@ -25383,9 +25383,9 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Fail.
 
-#. Let :math:`({\mathit{packtype}}_0{.}\mathsf{pack}~i)` be the destructuring of :math:`{\mathit{fieldval}}`.
+#. Let :math:`({\mathit{packtype}}{.}\mathsf{pack}~i)` be the destructuring of :math:`{\mathit{fieldval}}`.
 
-#. If :math:`{\mathit{packtype}}_0 \neq {\mathit{storagetype}}`, then:
+#. If :math:`{\mathit{packtype}} \neq {\mathit{storagetype}}`, then:
 
    a. Fail.
 
@@ -29034,7 +29034,7 @@ Step_read/memory.init-oob-* x y
 Step/store-num-* nt ?() x ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type nt is on the top of the stack.
-3. Pop the value (numtype_0.CONST c) from the stack.
+3. Pop the value (numtype.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type num is on the top of the stack.
 5. Pop the value (at.CONST i) from the stack.
 6. If (((i + ao.OFFSET) + ($size(nt) / 8)) > |$mem(z, x).BYTES|), then:
@@ -29045,7 +29045,7 @@ Step/store-num-* nt ?() x ao
 Step/store-pack-* Inn ?(n) x ao
 1. Let z be the current state.
 2. Assert: Due to validation, a value of value type Inn is on the top of the stack.
-3. Pop the value (numtype_0.CONST c) from the stack.
+3. Pop the value (numtype.CONST c) from the stack.
 4. Assert: Due to validation, a value of value type num is on the top of the stack.
 5. Pop the value (at.CONST i) from the stack.
 6. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, x).BYTES|), then:
@@ -29264,7 +29264,7 @@ Step_pure/any.convert_extern
 
 Step_pure/unop nt unop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
+2. Pop the value (numtype.CONST c_1) from the stack.
 3. If (|$unop_(nt, unop, c_1)| <= 0), then:
   a. Trap.
 4. Let c be an element of $unop_(nt, unop, c_1).
@@ -29272,9 +29272,9 @@ Step_pure/unop nt unop
 
 Step_pure/binop nt binop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_2) from the stack.
+2. Pop the value (numtype.CONST c_2) from the stack.
 3. Assert: Due to validation, a value of value type num is on the top of the stack.
-4. Pop the value (numtype_0.CONST c_1) from the stack.
+4. Pop the value (numtype.CONST c_1) from the stack.
 5. If (|$binop_(nt, binop, c_1, c_2)| <= 0), then:
   a. Trap.
 6. Let c be an element of $binop_(nt, binop, c_1, c_2).
@@ -29282,21 +29282,21 @@ Step_pure/binop nt binop
 
 Step_pure/testop nt testop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
+2. Pop the value (numtype.CONST c_1) from the stack.
 3. Let c be $testop_(nt, testop, c_1).
 4. Push the value (I32.CONST c) to the stack.
 
 Step_pure/relop nt relop
 1. Assert: Due to validation, a value of value type nt is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_2) from the stack.
+2. Pop the value (numtype.CONST c_2) from the stack.
 3. Assert: Due to validation, a value of value type num is on the top of the stack.
-4. Pop the value (numtype_0.CONST c_1) from the stack.
+4. Pop the value (numtype.CONST c_1) from the stack.
 5. Let c be $relop_(nt, relop, c_1, c_2).
 6. Push the value (I32.CONST c) to the stack.
 
 Step_pure/cvtop nt_2 nt_1 cvtop
 1. Assert: Due to validation, a value of value type nt_1 is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
+2. Pop the value (numtype.CONST c_1) from the stack.
 3. If (|$cvtop__(nt_1, nt_2, cvtop, c_1)| <= 0), then:
   a. Trap.
 4. Let c be an element of $cvtop__(nt_1, nt_2, cvtop, c_1).
@@ -29412,8 +29412,8 @@ Step_pure/vshuffle sh i*
 
 Step_pure/vsplat Lnn X M
 1. Assert: Due to validation, a value of value type num is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_1) from the stack.
-3. Assert: Due to validation, (numtype_0 = $lunpack(Lnn)).
+2. Pop the value (numtype.CONST c_1) from the stack.
+3. Assert: Due to validation, (numtype = $lunpack(Lnn)).
 4. Let c be $inv_lanes_(Lnn X M, $lpacknum_(Lnn, c_1)^M).
 5. Push the value (V128.CONST c) to the stack.
 
@@ -29434,8 +29434,8 @@ Step_pure/vextract_lane lanetype X M sx'? i
 
 Step_pure/vreplace_lane Lnn X M i
 1. Assert: Due to validation, a value of value type num is on the top of the stack.
-2. Pop the value (numtype_0.CONST c_2) from the stack.
-3. Assert: Due to validation, (numtype_0 = $lunpack(Lnn)).
+2. Pop the value (numtype.CONST c_2) from the stack.
+3. Assert: Due to validation, (numtype = $lunpack(Lnn)).
 4. Assert: Due to validation, a value of value type V128 is on the top of the stack.
 5. Pop the value (V128.CONST c_1) from the stack.
 6. Let c be $inv_lanes_(Lnn X M, $lanes_(Lnn X M, c_1) with [i] replaced by $lpacknum_(Lnn, c_2)).
@@ -29719,7 +29719,7 @@ Step_read/table.fill x
 4. Assert: Due to validation, a value is on the top of the stack.
 5. Pop the value val from the stack.
 6. Assert: Due to validation, a value of value type at is on the top of the stack.
-7. Pop the value (numtype_0.CONST i) from the stack.
+7. Pop the value (numtype.CONST i) from the stack.
 8. If ((i + n) > |$table(z, x).REFS|), then:
   a. Trap.
 9. If (n = 0), then:
@@ -29800,8 +29800,8 @@ Step_read/load nt loadop_? x ao
   c. Push the value (nt.CONST c) to the stack.
 5. Else:
   a. Assert: Due to validation, nt is addrtype.
-  b. Let ?(loadop_0) be loadop_?.
-  c. Let n _ sx be loadop_0.
+  b. Let ?(loadop) be loadop_?.
+  c. Let n _ sx be loadop.
   d. If (((i + ao.OFFSET) + (n / 8)) > |$mem(z, x).BYTES|), then:
     1) Trap.
   e. Let c be $ibytes__1^-1(n, $mem(z, x).BYTES[(i + ao.OFFSET) : (n / 8)]).
@@ -29817,17 +29817,17 @@ Step_read/vload V128 vloadop_? x ao
   b. Let c be $vbytes__1^-1(V128, $mem(z, x).BYTES[(i + ao.OFFSET) : ($vsize(V128) / 8)]).
   c. Push the value (V128.CONST c) to the stack.
 5. Else:
-  a. Let ?(vloadop_0) be vloadop_?.
-  b. If vloadop_0 is some SHAPE, then:
-    1) Let (SHAPE M X K _ sx) be vloadop_0.
+  a. Let ?(vloadop) be vloadop_?.
+  b. If vloadop is some SHAPE, then:
+    1) Let (SHAPE M X K _ sx) be vloadop.
     2) If (((i + ao.OFFSET) + ((M * K) / 8)) > |$mem(z, x).BYTES|), then:
       a) Trap.
     3) Let j^K be $ibytes__1^-1(M, $mem(z, x).BYTES[((i + ao.OFFSET) + ((k * M) / 8)) : (M / 8)])^(k<K).
     4) Let Jnn be $jsizenn^-1((M * 2)).
     5) Let c be $inv_lanes_(Jnn X K, $extend__(M, $jsizenn(Jnn), sx, j)^K).
     6) Push the value (V128.CONST c) to the stack.
-  c. If vloadop_0 is some SPLAT, then:
-    1) Let (SPLAT N) be vloadop_0.
+  c. If vloadop is some SPLAT, then:
+    1) Let (SPLAT N) be vloadop.
     2) If (((i + ao.OFFSET) + (N / 8)) > |$mem(z, x).BYTES|), then:
       a) Trap.
     3) Let j be $ibytes__1^-1(N, $mem(z, x).BYTES[(i + ao.OFFSET) : (N / 8)]).
@@ -29835,8 +29835,8 @@ Step_read/vload V128 vloadop_? x ao
     5) Let M be (128 / N).
     6) Let c be $inv_lanes_(Jnn X M, j^M).
     7) Push the value (V128.CONST c) to the stack.
-  d. If vloadop_0 is some ZERO, then:
-    1) Let (ZERO N) be vloadop_0.
+  d. If vloadop is some ZERO, then:
+    1) Let (ZERO N) be vloadop.
     2) If (((i + ao.OFFSET) + (N / 8)) > |$mem(z, x).BYTES|), then:
       a) Trap.
     3) Let j be $ibytes__1^-1(N, $mem(z, x).BYTES[(i + ao.OFFSET) : (N / 8)]).
@@ -29870,7 +29870,7 @@ Step_read/memory.fill x
 4. Assert: Due to validation, a value is on the top of the stack.
 5. Pop the value val from the stack.
 6. Assert: Due to validation, a value of value type at is on the top of the stack.
-7. Pop the value (numtype_0.CONST i) from the stack.
+7. Pop the value (numtype.CONST i) from the stack.
 8. If ((i + n) > |$mem(z, x).BYTES|), then:
   a. Trap.
 9. If (n = 0), then:
@@ -29970,8 +29970,8 @@ Step_read/ref.cast rt
 Step_read/struct.new_default x
 1. Let z be the current state.
 2. Assert: Due to validation, $Expand($type(z, x)) is some STRUCT.
-3. Let (STRUCT list_0) be $Expand($type(z, x)).
-4. Let (mut? zt)* be list_0.
+3. Let (STRUCT list) be $Expand($type(z, x)).
+4. Let (mut? zt)* be list.
 5. Assert: Due to validation, $default_($unpack(zt)) is defined*.
 6. Let val* be [].
 7. For each zt in zt*, do:
@@ -29992,8 +29992,8 @@ Step_read/struct.get sx? x i
 7. Assert: Due to validation, (i < |$structinst(z)[a].FIELDS|).
 8. Assert: Due to validation, (a < |$structinst(z)|).
 9. Assert: Due to validation, $Expand($type(z, x)) is some STRUCT.
-10. Let (STRUCT list_0) be $Expand($type(z, x)).
-11. Let (mut? zt)* be list_0.
+10. Let (STRUCT list) be $Expand($type(z, x)).
+11. Let (mut? zt)* be list.
 12. Assert: Due to validation, (i < |zt*|).
 13. Push the value $unpackfield_(zt*[i], sx?, $structinst(z)[a].FIELDS[i]) to the stack.
 
@@ -30002,8 +30002,8 @@ Step_read/array.new_default x
 2. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 3. Pop the value (I32.CONST n) from the stack.
 4. Assert: Due to validation, $Expand($type(z, x)) is some ARRAY.
-5. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
-6. Let (mut? zt) be fieldtype_0.
+5. Let (ARRAY fieldtype) be $Expand($type(z, x)).
+6. Let (mut? zt) be fieldtype.
 7. Assert: Due to validation, $default_($unpack(zt)) is defined.
 8. Let ?(val) be $default_($unpack(zt)).
 9. Push the values val^n to the stack.
@@ -30028,8 +30028,8 @@ Step_read/array.new_data x y
 4. Assert: Due to validation, a value of value type I32 is on the top of the stack.
 5. Pop the value (I32.CONST i) from the stack.
 6. Assert: Due to validation, $Expand($type(z, x)) is some ARRAY.
-7. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
-8. Let (mut? zt) be fieldtype_0.
+7. Let (ARRAY fieldtype) be $Expand($type(z, x)).
+8. Let (mut? zt) be fieldtype.
 9. If ((i + ((n * $zsize(zt)) / 8)) > |$data(z, y).BYTES|), then:
   a. Trap.
 10. Let byte** be $concatn__1^-1(`byte, ($zsize(zt) / 8), $data(z, y).BYTES[i : ((n * $zsize(zt)) / 8)]).
@@ -30051,8 +30051,8 @@ Step_read/array.get sx? x
 10. If (i >= |$arrayinst(z)[a].FIELDS|), then:
   a. Trap.
 11. Assert: Due to validation, $Expand($type(z, x)) is some ARRAY.
-12. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
-13. Let (mut? zt) be fieldtype_0.
+12. Let (ARRAY fieldtype) be $Expand($type(z, x)).
+13. Let (mut? zt) be fieldtype.
 14. Push the value $unpackfield_(zt, sx?, $arrayinst(z)[a].FIELDS[i]) to the stack.
 
 Step_read/array.len
@@ -30127,8 +30127,8 @@ Step_read/array.copy x_1 x_2
       a) Do nothing.
     6) Else:
       a) Assert: Due to validation, $Expand($type(z, x_2)) is some ARRAY.
-      b) Let (ARRAY fieldtype_0) be $Expand($type(z, x_2)).
-      c) Let (mut? zt_2) be fieldtype_0.
+      b) Let (ARRAY fieldtype) be $Expand($type(z, x_2)).
+      c) Let (mut? zt_2) be fieldtype.
       d) Let sx? be $sx(zt_2).
       e) Push the value (REF.ARRAY_ADDR a_1) to the stack.
       f) If (i_1 <= i_2), then:
@@ -30203,8 +30203,8 @@ Step_read/array.init_data x y
 13. If ((a < |$arrayinst(z)|) /\ ((i + n) > |$arrayinst(z)[a].FIELDS|)), then:
   a. Trap.
 14. If $Expand($type(z, x)) is some ARRAY, then:
-  a. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
-  b. Let (mut? zt) be fieldtype_0.
+  a. Let (ARRAY fieldtype) be $Expand($type(z, x)).
+  b. Let (mut? zt) be fieldtype.
   c. If ((j + ((n * $zsize(zt)) / 8)) > |$data(z, y).BYTES|), then:
     1) Trap.
   d. If (n = 0), then:
@@ -30227,8 +30227,8 @@ Step/throw x
 1. Let z be the current state.
 2. Assert: Due to validation, (x < |$tagaddr(z)|).
 3. Assert: Due to validation, $Expand($as_deftype($tag(z, x).TYPE)) is some ->.
-4. Let (FUNC t^n -> resulttype_0) be $Expand($as_deftype($tag(z, x).TYPE)).
-5. Assert: Due to validation, (resulttype_0 = []).
+4. Let (FUNC t^n -> resulttype) be $Expand($as_deftype($tag(z, x).TYPE)).
+5. Assert: Due to validation, (resulttype = []).
 6. Assert: Due to validation, there are at least n values on the top of the stack.
 7. Let a be |$exninst(z)|.
 8. Pop the values val^n from the stack.
@@ -30339,8 +30339,8 @@ Step/data.drop x
 Step/struct.new x
 1. Let z be the current state.
 2. Assert: Due to validation, $Expand($type(z, x)) is some STRUCT.
-3. Let (STRUCT list_0) be $Expand($type(z, x)).
-4. Let (mut? zt)^n be list_0.
+3. Let (STRUCT list) be $Expand($type(z, x)).
+4. Let (mut? zt)^n be list.
 5. Assert: Due to validation, there are at least n values on the top of the stack.
 6. Let a be |$structinst(z)|.
 7. Pop the values val^n from the stack.
@@ -30359,16 +30359,16 @@ Step/struct.set x i
 7. Assert: Due to validation, val' is some REF.STRUCT_ADDR.
 8. Let (REF.STRUCT_ADDR a) be val'.
 9. Assert: Due to validation, $Expand($type(z, x)) is some STRUCT.
-10. Let (STRUCT list_0) be $Expand($type(z, x)).
-11. Let (mut? zt)* be list_0.
+10. Let (STRUCT list) be $Expand($type(z, x)).
+11. Let (mut? zt)* be list.
 12. Assert: Due to validation, (i < |zt*|).
 13. Perform $with_struct(z, a, i, $packfield_(zt*[i], val)).
 
 Step/array.new_fixed x n
 1. Let z be the current state.
 2. Assert: Due to validation, $Expand($type(z, x)) is some ARRAY.
-3. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
-4. Let (mut? zt) be fieldtype_0.
+3. Let (ARRAY fieldtype) be $Expand($type(z, x)).
+4. Let (mut? zt) be fieldtype.
 5. Assert: Due to validation, there are at least n values on the top of the stack.
 6. Let a be |$arrayinst(z)|.
 7. Pop the values val^n from the stack.
@@ -30391,8 +30391,8 @@ Step/array.set x
 11. If ((a < |$arrayinst(z)|) /\ (i >= |$arrayinst(z)[a].FIELDS|)), then:
   a. Trap.
 12. Assert: Due to validation, $Expand($type(z, x)) is some ARRAY.
-13. Let (ARRAY fieldtype_0) be $Expand($type(z, x)).
-14. Let (mut? zt) be fieldtype_0.
+13. Let (ARRAY fieldtype) be $Expand($type(z, x)).
+14. Let (mut? zt) be fieldtype.
 15. Perform $with_array(z, a, i, $packfield_(zt, val)).
 
 min i j
@@ -32465,8 +32465,8 @@ packfield_ storagetype val
   a. Fail.
 3. If val is not CONST, then:
   a. Fail.
-4. Let (numtype_0.CONST i) be val.
-5. If (numtype_0 = I32), then:
+4. Let (numtype.CONST i) be val.
+5. If (numtype = I32), then:
   a. Return (PACK storagetype $wrap__(32, $psize(storagetype), i)).
 6. Fail.
 
@@ -32477,8 +32477,8 @@ unpackfield_ storagetype sx'? fieldval
   a. Fail.
 3. If fieldval is not PACK, then:
   a. Fail.
-4. Let (PACK packtype_0 i) be fieldval.
-5. If (packtype_0 =/= storagetype), then:
+4. Let (PACK packtype i) be fieldval.
+5. If (packtype =/= storagetype), then:
   a. Fail.
 6. If sx'? is defined, then:
   a. Let ?(sx) be sx'?.

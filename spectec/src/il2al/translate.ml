@@ -531,7 +531,9 @@ let get_lhs_var_expr e =
   let lhs_id = !lhs_id_ref in
   lhs_id_ref := (lhs_id + 1);
   let exp = Il2al_util.typ_to_var_exp e.note ~suffix:("_" ^ string_of_int lhs_id) in
-  { (translate_exp exp) with at = e.at; note = e.note}
+  let exp' = translate_exp exp in
+  IdSet.iter (fun x -> Hashtbl.replace Il2al_util.lhs_var_names x ()) (free_expr exp');
+  { exp' with at = e.at; note = e.note}
 
 
 (* Helper functions *)
@@ -1296,7 +1298,12 @@ and translate_rgroup (rule: rule_def) =
 let translate il interp =
   Transpile.for_interp := interp;
   let rules, helpers = Preprocess.preprocess il in
+  (* The names made for patterns are recorded and simplified per algorithm *)
+  let per_algo translate x =
+    Hashtbl.reset Il2al_util.lhs_var_names;
+    translate x |> Postprocess.simplify_lhs_var_name
+  in
   let al =
-    List.map translate_rgroup rules @ List.map translate_helper helpers
+    List.map (per_algo translate_rgroup) rules @ List.map (per_algo translate_helper) helpers
   in
   Postprocess.postprocess al
