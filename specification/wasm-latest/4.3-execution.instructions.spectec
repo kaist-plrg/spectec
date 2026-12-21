@@ -907,21 +907,45 @@ rule Step/vstore_lane-shared_val:
   -- if M = $(128/N)
   -- if b* = $ibytes_(N, $lanes_(Jnn X M, c)[j])
 
-rule Step_read/memory.size:
-  z; (MEMORY.SIZE x)  ~>_(action*)  (CONST at n)
-  -- if action* = $memlen_read(z, x)
-  -- if $(n * $($(64 * $Ki))) = |$mem(z, x).BYTES|
-  -- if $mem(z, x).TYPE = at lim share PAGE
+rule Step_read/memory.size-unshared:
+  z; (MEMORY.SIZE x)  ~>  (CONST at n)
+  -- if mi = $mem(z, x)
+  -- if mi.TYPE = at lim UNSHARED PAGE
+  -- if $(n * $($(64 * $Ki))) = |mi.BYTES|
 
-rule Step/memory.grow-succeed:
-  z; (CONST at n) (MEMORY.GROW x)  ~>_(action*)  $with_meminst(z, x, mi); (CONST at $(|$mem(z, x).BYTES| / $($(64 * $Ki))))
-  ----
-  -- if action* = $memlen_grow(z, x, n)
-  -- if mi = $growmem($mem(z, x), n)
+rule Step_read/memory.size-shared:
+  z; (MEMORY.SIZE x)  ~>_(action)  (CONST at n)
+  -- if mi = $mem(z, x)
+  -- if mi.TYPE = at lim SHARED PAGE
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|mi.BYTES|)))
+  -- if $(n * $($(64 * $Ki))) = |mi.BYTES|
 
-rule Step/memory.grow-fail:
-  z; (CONST at n) (MEMORY.GROW x)  ~>_(action*)  z; (CONST at $inv_signed_($size(at), $(-1)))
-  -- if action* = $memlen_read(z, x)
+rule Step/memory.grow-unshared_succeed:
+  z; (CONST at n) (MEMORY.GROW x)  ~>  $with_meminst(z, x, mi'); (CONST at $(|mi.BYTES| / $($(64 * $Ki))))
+  -- if mi = $mem(z, x)
+  -- if mi.TYPE = addrtype limits UNSHARED PAGE
+  -- if mi' = $growmem(mi, n)
+
+rule Step/memory.grow-unshared_fail:
+  z; (CONST at n) (MEMORY.GROW x)  ~>  z; (CONST at $inv_signed_($size(at), $(-1)))
+  -- if mi = $mem(z, x)
+  -- if mi.TYPE = addrtype limits UNSHARED PAGE
+
+rule Step/memory.grow-shared_succeed:
+  z; (CONST at n) (MEMORY.GROW x)  ~>_(action*)  $with_meminst(z, x, mi'); (CONST at $(|mi.BYTES| / $($(64 * $Ki))))
+  -- if mi = $mem(z, x)
+  -- if mi.TYPE = addrtype limits SHARED PAGE
+  -- if a = $c_frame_mem_modules(z, x)
+  -- if action* =
+      (RMW ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|)) (CONST I32 $(|mi.BYTES| + $($(n * $($(64 * $Ki)))))))
+      (WR SEQCST ((REGLEN a) $(|mi.BYTES|)) (BYTES (0x00)^$($(n * $($(64 * $Ki))))))
+  -- if mi' = $growmem(mi, n)
+
+rule Step/memory.grow-shared_fail:
+  z; (CONST at n) (MEMORY.GROW x)  ~>_(action)  z; (CONST at $inv_signed_($size(at), $(-1)))
+  -- if mi = $mem(z, x)
+  -- if mi.TYPE = addrtype limits SHARED PAGE
+  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|mi.BYTES|)))
 
 
 rule Step_read/memory.fill-oob:

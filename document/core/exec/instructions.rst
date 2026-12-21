@@ -627,7 +627,7 @@ $${rule: {Step/vstore_lane-*}}
 
 $${rule-prose: Step_read/memory.size}
 
-$${rule: {Step_read/memory.size}}
+$${rule: {Step_read/memory.size-*}}
 
 
 .. index:: determinism, non-determinism
