@@ -1049,6 +1049,10 @@ let rec translate_prems prems il =
       | c :: cs -> List.fold_left (fun c1 c2 -> binE (`AndOp, c1, c2) ~note:boolT) c cs
     in
     chooseI (translate_exp x, cond) ~at:prem.at :: translate_prems prems'' il
+  (* Rejoin the conditions that Preprocess split from one `-- if e1 /\ e2` if they stayed adjacent *)
+  | { it = Il.IfPr e1; at; _ } :: { it = Il.IfPr e2; at = at'; _ } :: prems' when at = at' && at <> no_region ->
+    let e = Il.BinE (`AndOp, `BoolT, e1, e2) $$ at % (Il.BoolT $ no_region) in
+    translate_prems ((Il.IfPr e $ at) :: prems') il
   | prem :: prems' -> translate_prem prem |> insert_instrs (translate_prems prems' il)
 
 (* s; f; e -> `expr * expr * instr list * expr list` *)

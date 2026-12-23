@@ -1805,9 +1805,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`i`.
 
-#. Assert: Due to validation, :math:`{2^{N - 1}} \leq i`.
-
-#. Assert: Due to validation, :math:`i < {2^{N}}`.
+#. Assert: Due to validation, :math:`{2^{N - 1}} \leq i` and :math:`i < {2^{N}}`.
 
 #. Return :math:`i - {2^{N}}`.
 
@@ -1820,9 +1818,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`i`.
 
-#. Assert: Due to validation, :math:`{-{2^{N - 1}}} \leq i`.
-
-#. Assert: Due to validation, :math:`i < 0`.
+#. Assert: Due to validation, :math:`{-{2^{N - 1}}} \leq i` and :math:`i < 0`.
 
 #. Return :math:`i + {2^{N}}`.
 
@@ -3893,16 +3889,14 @@ bool b
 signed_ N i
 1. If (i < (2 ^ (N - 1))), then:
   a. Return i.
-2. Assert: Due to validation, ((2 ^ (N - 1)) <= i).
-3. Assert: Due to validation, (i < (2 ^ N)).
-4. Return (i - (2 ^ N)).
+2. Assert: Due to validation, (((2 ^ (N - 1)) <= i) /\ (i < (2 ^ N))).
+3. Return (i - (2 ^ N)).
 
 inv_signed_ N i
 1. If ((0 <= i) /\ (i < (2 ^ (N - 1)))), then:
   a. Return i.
-2. Assert: Due to validation, ((- (2 ^ (N - 1))) <= i).
-3. Assert: Due to validation, (i < 0).
-4. Return (i + (2 ^ N)).
+2. Assert: Due to validation, (((- (2 ^ (N - 1))) <= i) /\ (i < 0)).
+3. Return (i + (2 ^ N)).
 
 unop_ valtype unop_ iN
 1. If valtype is Inn, then:
@@ -8308,9 +8302,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`i`.
 
-#. Assert: Due to validation, :math:`{2^{N - 1}} \leq i`.
-
-#. Assert: Due to validation, :math:`i < {2^{N}}`.
+#. Assert: Due to validation, :math:`{2^{N - 1}} \leq i` and :math:`i < {2^{N}}`.
 
 #. Return :math:`i - {2^{N}}`.
 
@@ -8323,9 +8315,7 @@ The module :math:`(\mathsf{module}~{{\mathit{type}}^\ast}~{{\mathit{import}}^\as
 
    a. Return :math:`i`.
 
-#. Assert: Due to validation, :math:`{-{2^{N - 1}}} \leq i`.
-
-#. Assert: Due to validation, :math:`i < 0`.
+#. Assert: Due to validation, :math:`{-{2^{N - 1}}} \leq i` and :math:`i < 0`.
 
 #. Return :math:`i + {2^{N}}`.
 
@@ -12543,16 +12533,14 @@ bool b
 signed_ N i
 1. If (i < (2 ^ (N - 1))), then:
   a. Return i.
-2. Assert: Due to validation, ((2 ^ (N - 1)) <= i).
-3. Assert: Due to validation, (i < (2 ^ N)).
-4. Return (i - (2 ^ N)).
+2. Assert: Due to validation, (((2 ^ (N - 1)) <= i) /\ (i < (2 ^ N))).
+3. Return (i - (2 ^ N)).
 
 inv_signed_ N i
 1. If ((0 <= i) /\ (i < (2 ^ (N - 1)))), then:
   a. Return i.
-2. Assert: Due to validation, ((- (2 ^ (N - 1))) <= i).
-3. Assert: Due to validation, (i < 0).
-4. Return (i + (2 ^ N)).
+2. Assert: Due to validation, (((- (2 ^ (N - 1))) <= i) /\ (i < 0)).
+3. Return (i + (2 ^ N)).
 
 sat_u_ N i
 1. If (i < 0), then:
@@ -21190,9 +21178,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 ..........................
 
 
-1. Assert: Due to validation, :math:`128 < b`.
-
-#. Assert: Due to validation, :math:`b < 192`.
+1. Assert: Due to validation, :math:`128 < b` and :math:`b < 192`.
 
 #. Return :math:`b - 128`.
 
@@ -23753,9 +23739,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`i`.
 
-#. Assert: Due to validation, :math:`{2^{N - 1}} \leq i`.
-
-#. Assert: Due to validation, :math:`i < {2^{N}}`.
+#. Assert: Due to validation, :math:`{2^{N - 1}} \leq i` and :math:`i < {2^{N}}`.
 
 #. Return :math:`i - {2^{N}}`.
 
@@ -23768,9 +23752,7 @@ The instruction sequence :math:`(\mathsf{block}~{\mathit{blocktype}}~{{\mathit{i
 
    a. Return :math:`i`.
 
-#. Assert: Due to validation, :math:`{-{2^{N - 1}}} \leq i`.
-
-#. Assert: Due to validation, :math:`i < 0`.
+#. Assert: Due to validation, :math:`{-{2^{N - 1}}} \leq i` and :math:`i < 0`.
 
 #. Return :math:`i + {2^{N}}`.
 
@@ -30509,9 +30491,8 @@ canon_ N
 1. Return (2 ^ ($signif(N) - 1)).
 
 cont b
-1. Assert: Due to validation, (128 < b).
-2. Assert: Due to validation, (b < 192).
-3. Return (b - 128).
+1. Assert: Due to validation, ((128 < b) /\ (b < 192)).
+2. Return (b - 128).
 
 funcsxx externidx'*
 1. If (externidx'* = []), then:
@@ -31703,16 +31684,14 @@ relaxed4 i `X X_1 X_2 X_3 X_4
 signed_ N i
 1. If (i < (2 ^ (N - 1))), then:
   a. Return i.
-2. Assert: Due to validation, ((2 ^ (N - 1)) <= i).
-3. Assert: Due to validation, (i < (2 ^ N)).
-4. Return (i - (2 ^ N)).
+2. Assert: Due to validation, (((2 ^ (N - 1)) <= i) /\ (i < (2 ^ N))).
+3. Return (i - (2 ^ N)).
 
 inv_signed_ N i
 1. If ((0 <= i) /\ (i < (2 ^ (N - 1)))), then:
   a. Return i.
-2. Assert: Due to validation, ((- (2 ^ (N - 1))) <= i).
-3. Assert: Due to validation, (i < 0).
-4. Return (i + (2 ^ N)).
+2. Assert: Due to validation, (((- (2 ^ (N - 1))) <= i) /\ (i < 0)).
+3. Return (i + (2 ^ N)).
 
 sx storagetype
 1. If storagetype is consttype, then:
