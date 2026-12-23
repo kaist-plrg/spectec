@@ -534,3 +534,7 @@ def $suspfilter(reg, u32, evt' evt*) = evt' $suspfilter(reg, u32, evt*)
 -- if $susp(u32, $access_r(reg, evt')) =/= eps
 
 def $tearing(numtype, nat, u64): notears?
+def $tearing(Inn, n, ea) = NOTEAR
+  -- if $(ea \ n) = 0 /\ n <= 4
+def $tearing(nt, n, ea) = eps
+  -- otherwise
