@@ -1071,10 +1071,9 @@ rule Step_read/atomic.load-num-shared_val:
   -- if a = $c_frame_mem_modules(z, x)
   -- if action* =
       (RD UNORD ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|)))
-      (RD SEQCST ((REGDATA a) ea) (BYTES b*) notears?)
+      (RD SEQCST ((REGDATA a) ea) (BYTES b*))
   -- if $(ea + $size(inntype)/8) <= |mi.BYTES|
   -- if b* = mi.BYTES[ea : $size(inntype)/8]
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ea)
   -- if $ibytes_($size(inntype), c) = b*
 
 rule Step_read/atomic.load-pack-unaligned:
@@ -1122,10 +1121,9 @@ rule Step_read/atomic.load-pack-shared_val:
   -- if a = $c_frame_mem_modules(z, x)
   -- if action* =
       (RD UNORD ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|)))
-      (RD SEQCST ((REGDATA a) ea) (BYTES b*) notears?)
+      (RD SEQCST ((REGDATA a) ea) (BYTES b*))
   -- if $(ea + n/8) <= |mi.BYTES|
   -- if b* = mi.BYTES[ea : n/8]
-  -- if notears? = $tearing(inntype, $(n/8), ea)
   -- if $ibytes_(n, c) = b*
 
 rule Step/atomic.store-num-unaligned:
@@ -1173,10 +1171,9 @@ rule Step/atomic.store-num-shared_val:
   -- if a = $c_frame_mem_modules(z, x)
   -- if action* =
       (RD UNORD ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|)))
-      (WR SEQCST ((REGDATA a) ea) (BYTES b*) notears?)
+      (WR SEQCST ((REGDATA a) ea) (BYTES b*))
   -- if $(ea + $size(inntype)/8) <= |mi.BYTES|
   -- if b* = $ibytes_($size(inntype), c)
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ea)
 
 rule Step/atomic.store-pack-unaligned:
   z; (CONST at i) (CONST inntype c) (ATOMIC.STORE inntype n x ao)  ~>  z; TRAP
@@ -1223,10 +1220,9 @@ rule Step/atomic.store-pack-shared_val:
   -- if a = $c_frame_mem_modules(z, x)
   -- if action* =
       (RD UNORD ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|)))
-      (WR SEQCST ((REGDATA a) ea) (BYTES b*) notears?)
+      (WR SEQCST ((REGDATA a) ea) (BYTES b*))
   -- if $(ea + n/8) <= |mi.BYTES|
   -- if b* = $ibytes_(n, $wrap__($size(inntype), n, c))
-  -- if notears? = $tearing(inntype, $(n/8), ea)
 
 rule Step/atomic.rmw-num-unshared_val:
   z; (CONST at i) (CONST inntype c) (ATOMIC.RMW inntype rmwop x ao) ~>
@@ -1239,7 +1235,6 @@ rule Step/atomic.rmw-num-unshared_val:
   -- if $ibytes_($size(inntype), d) = mi.BYTES[ea : $size(inntype)/8]
   -- if j = $rmwop_(inntype, rmwop, c, d)
   -- if b* = $ibytes_($size(inntype), j)
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw-num-unshared_oob:
   z;  (CONST at i) (CONST inntype c) (ATOMIC.RMW inntype rmwop x ao) ~>
@@ -1265,7 +1260,6 @@ rule Step/atomic.rmw-num-shared_val:
   -- if $ibytes_($size(inntype), d) = mi.BYTES[ea : $size(inntype)/8]
   -- if j = $rmwop_(inntype, rmwop, c, d)
   -- if b* = $ibytes_($size(inntype), j)
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw-num-shared_oob:
   z;  (CONST at i) (CONST inntype c) (ATOMIC.RMW inntype rmwop x ao) ~>_(action*)
@@ -1278,7 +1272,6 @@ rule Step/atomic.rmw-num-shared_oob:
   -- if action* = (
     RD SEQCST ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|))
     )
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
   -- if $(ea + $size(inntype)/8) > |mi.BYTES|
 
 rule Step/atomic.rmw-pack-unshared_val:
@@ -1291,7 +1284,6 @@ rule Step/atomic.rmw-pack-unshared_val:
   -- if $ibytes_(n, d) = mi.BYTES[ea : n/8]
   -- if j = $rmwop_($inv_jsize(n), rmwop, $wrap__($size(inntype), n, c), $wrap__($size(inntype), n, d))
   -- if b* = $ibytes_(n, $extend__(n, $size(inntype), U, j))
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw-pack-unshared_oob:
   z; (CONST at i) (CONST inntype c) (ATOMIC.RMW inntype n rmwop x ao) ~>
@@ -1317,7 +1309,6 @@ rule Step/atomic.rmw-pack-shared_val:
   -- if $ibytes_(n, d) = mi.BYTES[ea : n/8]
   -- if j = $rmwop_($inv_jsize(n), rmwop, $wrap__($size(inntype), n, c), $wrap__($size(inntype), n, d))
   -- if b* = $ibytes_(n, $extend__(n, $size(inntype), U, j))
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw-pack-shared_oob:
   z; (CONST at i) (CONST inntype c) (ATOMIC.RMW inntype n rmwop x ao) ~>_(action*)
@@ -1330,7 +1321,6 @@ rule Step/atomic.rmw-pack-shared_oob:
   -- if action* = (
     RD SEQCST ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|))
     )
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
   -- if $(ea + n/8) > |mi.BYTES|
 
 rule Step/atomic.rmw.cmpxchg-num-unshared_oob:
@@ -1353,7 +1343,6 @@ rule Step/atomic.rmw.cmpxchg-num-unshared_eq:
   -- if $ibytes_($size(inntype), d) = mi.BYTES[ea : $size(inntype)/8]
   -- if d = c
   -- if b* = $ibytes_($size(inntype), g)
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-num-unshared_ne:
   z; (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype x ao) ~>
@@ -1365,7 +1354,6 @@ rule Step/atomic.rmw.cmpxchg-num-unshared_ne:
   -- if $(ea + $size(inntype)/8) <= |mi.BYTES|
   -- if $ibytes_($size(inntype), d) = mi.BYTES[ea : $size(inntype)/8]
   -- if d =/= c
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-num-shared_eq:
   z; (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype x ao) ~>_(action*)
@@ -1382,7 +1370,6 @@ rule Step/atomic.rmw.cmpxchg-num-shared_eq:
   -- if $ibytes_($size(inntype), d) = mi.BYTES[ea : $size(inntype)/8]
   -- if d = c
   -- if b* = $ibytes_($size(inntype), g)
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-num-shared_ne:
   z; (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype x ao) ~>_(action*)
@@ -1398,7 +1385,6 @@ rule Step/atomic.rmw.cmpxchg-num-shared_ne:
   -- if $(ea + $size(inntype)/8) <= |mi.BYTES|
   -- if $ibytes_($size(inntype), d) = mi.BYTES[ea : $size(inntype)/8]
   -- if d =/= c
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-num-shared_oob:
   z;  (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype x ao) ~>_(action*)
@@ -1409,7 +1395,6 @@ rule Step/atomic.rmw.cmpxchg-num-shared_oob:
   -- if ea = $(i + ao.OFFSET)
   -- if a = $c_frame_mem_modules(z, 0)
   -- if action* = (RD SEQCST ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|)))
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
   -- if $(ea + $size(inntype)/8) > |mi.BYTES|
 
 rule Step/atomic.rmw.cmpxchg-pack-unshared_eq:
@@ -1423,7 +1408,6 @@ rule Step/atomic.rmw.cmpxchg-pack-unshared_eq:
   -- if $ibytes_(n, d) = mi.BYTES[ea : n/8]
   -- if d = c
   -- if b* = $ibytes_(n, $wrap__($size(inntype), n, g))
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-pack-unshared_ne:
   z; (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype n x ao) ~>
@@ -1435,7 +1419,6 @@ rule Step/atomic.rmw.cmpxchg-pack-unshared_ne:
   -- if $(ea + n/8) <= |mi.BYTES|
   -- if $ibytes_(n, d) = mi.BYTES[ea : n/8]
   -- if d =/= c
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-pack-shared_eq:
   z; (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype n x ao) ~>_(action*)
@@ -1451,7 +1434,6 @@ rule Step/atomic.rmw.cmpxchg-pack-shared_eq:
   -- if $ibytes_(n, d) = mi.BYTES[ea : n/8]
   -- if d = c
   -- if b* = $ibytes_(n, $wrap__($size(inntype), n, g))
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-pack-shared_ne:
   z; (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype n x ao) ~>_(action*)
@@ -1466,7 +1448,6 @@ rule Step/atomic.rmw.cmpxchg-pack-shared_ne:
   -- if $(ea + n/8) <= |mi.BYTES|
   -- if $ibytes_(n, d) = mi.BYTES[ea : n/8]
   -- if d =/= c
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
 
 rule Step/atomic.rmw.cmpxchg-pack-shared_oob:
   z; (CONST at i) (CONST inntype c) (CONST inntype g) (ATOMIC.RMW.CMPXCHG inntype n x ao) ~>_(action*)
@@ -1477,7 +1458,6 @@ rule Step/atomic.rmw.cmpxchg-pack-shared_oob:
   -- if ea = $(i + ao.OFFSET)
   -- if a = $c_frame_mem_modules(z, 0)
   -- if action* = (RD SEQCST ((REGLEN a) 0) (CONST I32 $(|mi.BYTES|)))
-  -- if notears? = $tearing(inntype, $($size(inntype)/8), ao.OFFSET)
   -- if $(ea + n/8) > |mi.BYTES|
 
 rule Step/memory.atomic.notify-unaligned:
