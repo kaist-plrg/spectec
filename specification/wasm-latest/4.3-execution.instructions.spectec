@@ -917,7 +917,7 @@ rule Step_read/memory.size-shared:
   z; (MEMORY.SIZE x)  ~>_(action)  (CONST at n)
   -- if mi = $mem(z, x)
   -- if mi.TYPE = at lim SHARED PAGE
-  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|mi.BYTES|)))
+  -- if action = (RD SEQCST ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|mi.BYTES|)))
   -- if $(n * $($(64 * $Ki))) = |mi.BYTES|
 
 rule Step/memory.grow-unshared_succeed:
@@ -945,7 +945,7 @@ rule Step/memory.grow-shared_fail:
   z; (CONST at n) (MEMORY.GROW x)  ~>_(action)  z; (CONST at $inv_signed_($size(at), $(-1)))
   -- if mi = $mem(z, x)
   -- if mi.TYPE = addrtype limits SHARED PAGE
-  -- if action = (RD UNORD ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|mi.BYTES|)))
+  -- if action = (RD SEQCST ((REGLEN $c_frame_mem_modules(z, x)) 0) (CONST I32 $(|mi.BYTES|)))
 
 
 rule Step_read/memory.fill-oob:
